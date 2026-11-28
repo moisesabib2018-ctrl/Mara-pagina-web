@@ -79,7 +79,8 @@ const gModel = env("GEMINI_MODEL");
 const aKey = env("ANTHROPIC_API_KEY");
 if (env("CHAT_ENABLED").toLowerCase() === "false") warn("El chat está apagado (CHAT_ENABLED=false).");
 else if (aKey && env("CHAT_PROVIDER") !== "gemini") {
-  looksPlaceholder(aKey) ? bad("ANTHROPIC_API_KEY parece un texto de ejemplo, no una clave real.") : ok("Chat con Claude configurado (no lo pruebo desde aquí).");
+  if (looksPlaceholder(aKey)) bad("ANTHROPIC_API_KEY parece un texto de ejemplo, no una clave real.");
+  else ok("Chat con Claude configurado (no lo pruebo desde aquí).");
 } else if (!gKey) {
   warn("Chat sin configurar: falta GEMINI_API_KEY (la página funciona igual, el chat dirá que no está disponible).");
   todo.push("Para el chat: agrega GEMINI_API_KEY y GEMINI_MODEL en .env.local.");
