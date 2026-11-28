@@ -2,16 +2,19 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-// Dos filas de tarjetas que giran en sentidos opuestos (carrusel infinito).
-// Autocontenido a propósito: la disposición va con clases de Tailwind en este archivo y el movimiento lo hace la
-// Web Animations API, así que no depende de CSS global.
-//  - Velocidad CONSTANTE (px por segundo), sin importar cuántos comentarios haya: con pocos, el grupo de tarjetas
-//    se repite las veces necesarias para llenar siempre el ancho (si no, el movimiento sería casi imperceptible).
-//  - El contenido se duplica en un segundo grupo para que el bucle sea continuo; las copias van ocultas a lectores
-//    de pantalla. Se pausa con el botón y al pasar el mouse. Con «reducir movimiento» las tarjetas quedan quietas.
+// Comentarios que se adaptan a la cantidad (todo autocontenido: clases de Tailwind + Web Animations API, sin CSS global):
+//  - Pocos (caben en la pantalla): quietos y centrados, SIN repetirse.
+//  - Los suficientes para llenar el ancho: una fila que gira sin parar.
+//  - Muchos (cada mitad llena el ancho): dos filas con comentarios DISTINTOS que giran en sentidos opuestos.
+// Velocidad constante en px/s. Se pausa con el botón, al pasar el mouse y al abrir un «Leer más». Con «reducir movimiento»
+// las tarjetas quedan quietas. El segundo grupo de cada fila es una copia para que el bucle sea continuo (inerte y oculta).
 
+const GAP = 20; // gap-5
 const FADE = "[mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)] [-webkit-mask-image:linear-gradient(to_right,transparent,#000_7%,#000_93%,transparent)]";
 const SPEEDS = [38, 30]; // px por segundo de cada fila
+const STATIC_LIST = "mx-auto flex max-w-6xl flex-wrap items-start justify-center gap-5 px-4";
+
+type Mode = 0 | 1 | 2; // 0 = quietos, 1 = una fila, 2 = dos filas
 
 function subscribeReducedMotion(onChange: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -20,10 +23,10 @@ function subscribeReducedMotion(onChange: () => void) {
 }
 
 export function TestimonialsMarquee({
-  rows,
+  cards,
   labels,
 }: {
-  rows: ReactNode[][];
+  cards: ReactNode[];
   labels: { pause: string; play: string };
 }) {
   const reduced = useSyncExternalStore(
@@ -31,50 +34,40 @@ export function TestimonialsMarquee({
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     () => false,
   );
+  const [mode, setMode] = useState<Mode>(0);
   const [paused, setPaused] = useState(false);
-  // Por fila: cuántas veces se repite el grupo de tarjetas y cuánto mide un grupo completo (px).
-  const [layout, setLayout] = useState<{ copies: number; width: number }[]>(() => rows.map(() => ({ copies: 1, width: 0 })));
-  const wrappers = useRef<(HTMLDivElement | null)[]>([]);
-  const firstSets = useRef<(HTMLUListElement | null)[]>([]);
+  const outer = useRef<HTMLDivElement>(null);
   const tracks = useRef<(HTMLDivElement | null)[]>([]);
   const animations = useRef<Animation[]>([]);
   const hovered = useRef(false);
   const pausedRef = useRef(false);
+  const count = cards.length;
 
-  // Mide cada fila (al montar y al cambiar el tamaño) para saber cuántas copias hacen falta para llenar el ancho.
+  // Decide el modo según cuántas tarjetas caben en el ancho disponible (las tarjetas tienen ancho fijo: 17,5 rem / 22 rem).
   useLayoutEffect(() => {
-    if (reduced) return;
-    const measure = () => {
-      setLayout((prev) => {
-        let changed = false;
-        const next = rows.map((_, r) => {
-          const set = firstSets.current[r];
-          const box = wrappers.current[r];
-          const width = set ? Math.round(set.getBoundingClientRect().width) : 0;
-          const copies = width > 0 && box ? Math.max(1, Math.ceil(box.clientWidth / width)) : 1;
-          if (prev[r]?.copies !== copies || prev[r]?.width !== width) changed = true;
-          return { copies, width };
-        });
-        return changed ? next : prev;
-      });
+    const box = outer.current;
+    if (!box || reduced) return;
+    const decide = () => {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const cardWidth = (window.matchMedia("(min-width: 640px)").matches ? 22 : 17.5) * rem;
+      const unit = cardWidth + GAP;
+      const width = box.clientWidth;
+      setMode(count * unit <= width ? 0 : Math.floor(count / 2) * unit >= width ? 2 : 1);
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    wrappers.current.forEach((el) => el && observer.observe(el));
+    decide();
+    const observer = new ResizeObserver(decide);
+    observer.observe(box);
     return () => observer.disconnect();
-  }, [reduced, rows]);
+  }, [reduced, count]);
 
-  const signature = layout.map((l) => `${l.copies}:${l.width}`).join("|");
-
-  // Una animación por fila: la primera avanza hacia la izquierda y la segunda en sentido contrario.
+  // Una animación por fila (la primera hacia la izquierda, la segunda al revés), a velocidad constante.
   useEffect(() => {
-    if (reduced) return;
-    const list = tracks.current.flatMap((el, i) => {
-      const group = layout[i];
-      if (!el || !group || group.width === 0) return [];
-      const distance = group.width * group.copies; // un grupo completo = la mitad de la pista
+    if (reduced || mode === 0) return;
+    const list = tracks.current.slice(0, mode).flatMap((el, i) => {
+      const half = el ? el.scrollWidth / 2 : 0; // un grupo completo
+      if (!el || half <= 0) return [];
       const animation = el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], {
-        duration: (distance / (SPEEDS[i] ?? 34)) * 1000,
+        duration: (half / (SPEEDS[i] ?? 34)) * 1000,
         iterations: Infinity,
         direction: i % 2 === 0 ? "normal" : "reverse",
         easing: "linear",
@@ -84,8 +77,7 @@ export function TestimonialsMarquee({
     });
     animations.current = list;
     return () => list.forEach((a) => a.cancel());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced, signature]);
+  }, [reduced, mode, count]);
 
   const applyPause = () => {
     const stop = pausedRef.current || hovered.current;
@@ -102,49 +94,46 @@ export function TestimonialsMarquee({
     applyPause();
   };
 
-  // «Reducir movimiento»: tarjetas quietas, una sola vez cada una, acomodadas en filas.
-  if (reduced) {
-    return <ul className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-5 px-4">{rows[0]}</ul>;
+  // Quietos (pocos comentarios, o «reducir movimiento»): centrados y sin copias.
+  if (reduced || mode === 0) {
+    return (
+      <div ref={outer}>
+        <ul className={STATIC_LIST}>{cards}</ul>
+      </div>
+    );
   }
 
+  const rowCards = (r: number) => (mode === 2 ? cards.filter((_, i) => i % 2 === r) : cards);
+
   return (
-    <div>
-      <div className="space-y-5">
-        {rows.map((cards, r) => {
-          const copies = layout[r]?.copies ?? 1;
-          const group = (hidden: boolean) =>
-            Array.from({ length: copies }, (_, c) => (
-              <ul
-                key={`${hidden ? "b" : "a"}${c}`}
-                ref={!hidden && c === 0 ? (el) => void (firstSets.current[r] = el) : undefined}
-                aria-hidden={hidden || c > 0 ? true : undefined}
-                className="flex items-center gap-5 pr-5"
-              >
-                {cards}
-              </ul>
-            ));
-          return (
+    <div ref={outer}>
+      <div
+        className="space-y-5"
+        // Al abrir «Leer más» se pausa el giro (en pantallas táctiles no hay mouse encima).
+        onClickCapture={(e) => {
+          if ((e.target as HTMLElement).closest("button[aria-expanded]")) setPaused(true);
+        }}
+      >
+        {Array.from({ length: mode }, (_, r) => (
+          <div
+            key={r}
+            className={`overflow-hidden py-2 ${FADE}`}
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
+          >
             <div
-              key={r}
               ref={(el) => {
-                wrappers.current[r] = el;
+                tracks.current[r] = el;
               }}
-              className={`overflow-hidden py-2 ${FADE}`}
-              onMouseEnter={() => setHover(true)}
-              onMouseLeave={() => setHover(false)}
+              className="flex w-max items-start"
             >
-              <div
-                ref={(el) => {
-                  tracks.current[r] = el;
-                }}
-                className="flex w-max"
-              >
-                {group(false)}
-                {group(true)}
-              </div>
+              <ul className="flex items-start gap-5 pr-5">{rowCards(r)}</ul>
+              <ul className="flex items-start gap-5 pr-5" aria-hidden="true" inert>
+                {rowCards(r)}
+              </ul>
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
       <div className="mt-6 flex justify-center">
         <button
