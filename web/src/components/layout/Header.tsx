@@ -15,6 +15,7 @@ export function Header({ locale }: { locale: Locale }) {
     { href: homePath(locale, "servicios"), label: dict.nav.services },
     { href: homePath(locale, "proceso"), label: dict.nav.process },
     { href: homePath(locale, "preguntas"), label: dict.nav.faq },
+    { href: homePath(locale, "testimonios"), label: dict.nav.testimonials },
     { href: homePath(locale, "contacto"), label: dict.nav.contact },
   ];
   const book = homePath(locale, "agenda");
