@@ -36,7 +36,7 @@ el código que ve el navegador.
 
 - El comentario se guarda tal como lo escribió la persona (normalmente en español).
   La página muestra ese mismo texto en español y en inglés: no se traduce.
-- Límites: nombre 2–60 caracteres, comentario 10–500. El servidor del sitio y
+- Límites: nombre 2–60 caracteres, comentario 10–1000. El servidor del sitio y
   este script validan lo mismo; el script es la última defensa.
 - La web app de Apps Script siempre responde HTTP 200: los errores vienen en el
   cuerpo JSON (`{ "error": "invalid" }`). La ruta del sitio ya lo tiene en cuenta.

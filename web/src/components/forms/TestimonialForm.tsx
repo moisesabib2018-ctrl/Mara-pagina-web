@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import type { Locale } from "@/config/site";
 import type { Dictionary } from "@/content/ui";
 import { cn } from "@/lib/cn";
+import { MAX_TESTIMONIAL_COMMENT } from "@/lib/testimonials-api";
 import { ArrowRight, Check } from "@/components/ui/Icons";
 
 type Status = "idle" | "sending" | "success" | "error" | "sensitive" | "tooMany";
@@ -116,7 +117,7 @@ export function TestimonialForm({ locale, labels }: { locale: Locale; labels: Di
           value={values.comment}
           onChange={set("comment")}
           rows={5}
-          maxLength={500}
+          maxLength={MAX_TESTIMONIAL_COMMENT}
           placeholder={f.commentPlaceholder}
           className={cn(inputClass, "min-h-32 py-3")}
         />,

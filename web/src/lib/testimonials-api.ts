@@ -8,7 +8,7 @@ import type { Testimonial } from "@/content/testimonials";
  * La web app siempre responde HTTP 200: los errores vienen en el cuerpo JSON.
  */
 
-export const MAX_TESTIMONIAL_COMMENT = 500;
+export const MAX_TESTIMONIAL_COMMENT = 1000;
 
 /** Datos del formulario de comentarios (los valida el servidor; el navegador repite las mismas reglas). */
 export const testimonialSchema = z.object({
