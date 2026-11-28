@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+// Revisa que la página pueda verse y funcionar en TU computadora (localhost). No modifica nada y NUNCA imprime claves.
+// Uso: npm run doctor   (opcional: --env ruta/al/archivo, --sin-red para omitir las pruebas con Google)
+import { execSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+
+const args = process.argv.slice(2);
+const envPath = args.includes("--env") ? args[args.indexOf("--env") + 1] : ".env.local";
+const offline = args.includes("--sin-red");
+
+const ok = (m) => console.log(`  ✅ ${m}`);
+const warn = (m) => console.log(`  ⚠️  ${m}`);
+const bad = (m) => console.log(`  ❌ ${m}`);
+const info = (m) => console.log(`     ${m}`);
+const todo = [];
+
+// --- .env.local (sin mostrar valores) ---
+function readEnv(path) {
+  const out = {};
+  if (!existsSync(path)) return out;
+  for (const raw of readFileSync(path, "utf8").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const i = line.indexOf("=");
+    if (i < 1) continue;
+    out[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^['"]|['"]$/g, "");
+  }
+  return out;
+}
+const fileEnv = readEnv(envPath);
+const env = (k) => (fileEnv[k] ?? process.env[k] ?? "").trim();
+const looksPlaceholder = (v) => /pega|tu_clave|nombre_del_modelo|tu_modelo|your_|xxxx|ANTHROPIC_MODEL|GEMINI_MODEL|\.\.\./i.test(v);
+const mask = (text, secret) => (secret ? text.split(secret).join("***") : text);
+
+async function get(url, init = {}, ms = 9000) {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(ms) });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  return { status: res.status, json, text };
+}
+
+console.log("\n🩺  Revisión de la página en tu computadora\n");
+
+// --- Versión de la página ---
+console.log("1) Versión del código");
+try {
+  const sh = (c) => execSync(c, { stdio: ["ignore", "pipe", "ignore"], timeout: 12000 }).toString().trim();
+  const branch = sh("git rev-parse --abbrev-ref HEAD");
+  const last = sh('git log -1 --format="%h · %s"');
+  info(`Rama: ${branch}`);
+  info(`Último cambio: ${last}`);
+  try {
+    if (!offline) sh("git fetch --quiet");
+    const behind = Number(sh("git rev-list --count HEAD..@{u}"));
+    if (behind > 0) { bad(`Te faltan ${behind} actualización(es) de GitHub.`); todo.push("Ejecuta «npm run local»: trae lo último y lo arranca."); }
+    else ok("Tienes lo último de GitHub.");
+  } catch { warn("No pude comparar con GitHub (¿sin internet?)."); }
+  if (branch === "main") warn("Estás en «main». Si te dije que trabajáramos en otra rama, cambia con: git checkout <rama>");
+} catch { warn("No pude leer git (¿estás dentro de la carpeta del proyecto?)."); }
+
+// --- Node ---
+console.log("\n2) Node");
+const major = Number(process.versions.node.split(".")[0]);
+if (major >= 22) ok(`Node ${process.versions.node}`);
+else { bad(`Node ${process.versions.node}: se necesita la versión 22 o mayor.`); todo.push("Instala Node 22 (LTS) desde nodejs.org."); }
+
+// --- Archivo de claves ---
+console.log("\n3) Archivo de claves (.env.local)");
+if (!existsSync(envPath) && !process.env.GEMINI_API_KEY) {
+  bad("No existe el archivo .env.local en la carpeta web.");
+  todo.push("Crea el archivo: cp .env.example .env.local  y pega tus claves (ver más abajo).");
+} else ok(`Archivo encontrado${existsSync(envPath) ? "" : " (usando variables del sistema)"}.`);
+
+// --- Chat ---
+console.log("\n4) Chat (asistente virtual)");
+const gKey = env("GEMINI_API_KEY") || env("GOOGLE_API_KEY");
+const gModel = env("GEMINI_MODEL");
+const aKey = env("ANTHROPIC_API_KEY");
+if (env("CHAT_ENABLED").toLowerCase() === "false") warn("El chat está apagado (CHAT_ENABLED=false).");
+else if (aKey && env("CHAT_PROVIDER") !== "gemini") {
+  looksPlaceholder(aKey) ? bad("ANTHROPIC_API_KEY parece un texto de ejemplo, no una clave real.") : ok("Chat con Claude configurado (no lo pruebo desde aquí).");
+} else if (!gKey) {
+  warn("Chat sin configurar: falta GEMINI_API_KEY (la página funciona igual, el chat dirá que no está disponible).");
+  todo.push("Para el chat: agrega GEMINI_API_KEY y GEMINI_MODEL en .env.local.");
+} else if (!gModel) {
+  bad("Falta GEMINI_MODEL: el chat no puede responder sin el nombre del modelo.");
+  todo.push("Agrega GEMINI_MODEL=<nombre del modelo> en .env.local (cópialo de Google AI Studio).");
+} else if (looksPlaceholder(gKey) || looksPlaceholder(gModel)) {
+  bad("GEMINI_API_KEY o GEMINI_MODEL parecen textos de ejemplo. Pon los valores reales.");
+  todo.push("Reemplaza los valores de ejemplo de GEMINI_API_KEY / GEMINI_MODEL.");
+} else if (offline) ok(`Chat con Google configurado (modelo ${gModel}); sin probar (modo sin red).`);
+else {
+  try {
+    const r = await get(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gModel)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": gKey },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Hola" }] }] }),
+    });
+    if (r.status === 200) ok(`Google responde con el modelo «${gModel}».`);
+    else {
+      const msg = mask(String(r.json?.error?.message ?? r.text).replace(/\s+/g, " "), gKey).slice(0, 220);
+      bad(`Google respondió ${r.status} con el modelo «${gModel}».`);
+      info(msg);
+      if (r.status === 404) {
+        info("→ El modelo fue retirado o está mal escrito. Modelos disponibles para tu clave:");
+        try {
+          const list = await get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": gKey } });
+          const names = (list.json?.models ?? [])
+            .filter((m) => (m.supportedGenerationMethods ?? []).includes("generateContent"))
+            .map((m) => String(m.name).replace(/^models\//, ""))
+            .filter((n) => /flash/i.test(n) && !/tts|image|live|audio|embedding|robotics|computer/i.test(n))
+            .slice(0, 6);
+          names.forEach((n) => info(`   · ${n}`));
+        } catch {}
+        todo.push("Cambia GEMINI_MODEL por uno de la lista de arriba y reinicia.");
+      } else if (r.status === 429) { info("→ Se acabó la cuota gratuita por ahora: espera un rato o activa la facturación."); todo.push("Chat sin cuota (429): espera o activa facturación."); }
+      else if (r.status === 400 || r.status === 403) { info("→ La clave no es válida o no tiene permiso. Crea una nueva en Google AI Studio."); todo.push("Reemplaza GEMINI_API_KEY por una clave válida."); }
+    }
+  } catch (e) { warn(`No pude conectar con Google (${mask(String(e.cause?.code ?? e.message), gKey)}). ¿Hay internet?`); }
+}
+
+// --- Comentarios (hoja de Google) ---
+console.log("\n5) Comentarios de clientes (hoja de Google)");
+const tUrl = env("TESTIMONIALS_API_URL");
+if (!tUrl) { warn("Sin TESTIMONIALS_API_URL: el formulario de comentarios dirá «no disponible»."); todo.push("Para los comentarios: agrega TESTIMONIALS_API_URL en .env.local."); }
+else if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(tUrl)) bad("TESTIMONIALS_API_URL no parece una dirección de Apps Script (debe terminar en /exec).");
+else if (offline) ok("Dirección configurada; sin probar (modo sin red).");
+else {
+  try {
+    const r = await get(tUrl);
+    if (Array.isArray(r.json?.items)) ok(`Conecta con la hoja: ${r.json.items.length} comentario(s) aprobado(s).`);
+    else { bad("La dirección respondió, pero no es la del script de comentarios."); info("Revisa que la implementación esté abierta a «Cualquier persona» y que sea la versión nueva."); todo.push("Revisa la implementación de Apps Script (acceso: Cualquier persona)."); }
+  } catch (e) { warn(`No pude conectar con la hoja (${String(e.cause?.code ?? e.message)}).`); }
+}
+
+// --- Correo del formulario de contacto ---
+console.log("\n6) Formulario de contacto (correo a la asesora)");
+const mail = ["CONTACT_EMAIL_API_KEY", "CONTACT_EMAIL_TO", "CONTACT_EMAIL_FROM"].filter((k) => !env(k));
+if (mail.length === 0) ok("Correo configurado (no envío pruebas desde aquí).");
+else warn(`Aún sin activar (faltan: ${mail.join(", ")}). El formulario se ve, pero el envío queda bloqueado con un aviso.`);
+
+console.log("\n" + (todo.length ? "Para dejarlo listo:\n" + todo.map((t) => `  • ${t}`).join("\n") : "✅ Todo en orden. Puedes abrir http://localhost:3000") + "\n");

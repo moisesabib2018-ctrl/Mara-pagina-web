@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "doctor": "node scripts/doctor.mjs",
+    "local": "bash scripts/local.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
