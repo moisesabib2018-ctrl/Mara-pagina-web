@@ -54,6 +54,12 @@ export const siteConfig = {
   },
   /** true mientras los textos legales (privacidad y términos) no estén revisados por un abogado: muestra un aviso. */
   legalDraft: true,
+  /**
+   * true mientras no haya comentarios reales de clientes (content/testimonials.ts): muestra la sección con tarjetas de
+   * EJEMPLO y un aviso visible. En false desde que los comentarios llegan de la hoja (solo Estado = "Aprobado",
+   * vía GET /api/testimonials); nunca inventar opiniones.
+   */
+  testimonialsPreview: false,
   locales: ["es", "en"] as const,
   defaultLocale: "es" as const,
   booking: {
