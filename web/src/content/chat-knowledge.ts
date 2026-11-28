@@ -25,16 +25,25 @@ y la declaración del año anterior si la tienes.
 -->
 
 ## Horario de atención
-[PENDIENTE: días y horas reales de atención]
+Lunes a viernes, de 10:00 a. m. a 6:00 p. m.
 
 ## Dirección de la oficina
-[PENDIENTE: dirección exacta y referencias para llegar]
+15222 FM 2920, Ste H, Tomball, TX 77377.
 
-## Sobre la asesora
-[PENDIENTE: biografía y experiencia aprobadas por la asesora. No inventar credenciales.]
+## Citas
+Las citas son presenciales (en la oficina de Tomball, Texas) o en línea, en todo EE. UU. y fuera del país.
+
+## Sobre la asesora y la empresa
+Blanchard Group LLC fue fundada por Mariamna Blanchard. Surge de una vocación de servicio, del espíritu emprendedor y de la necesidad de reunir diferentes servicios profesionales en un solo lugar, brindando confianza, seguridad y atención personalizada. Desde 2024.
+
+## Certificaciones y licencia de la asesora
+Certificaciones: Tax Preparer, CAA / ITIN y Corporations in USA. Cuenta con licencia de seguro de vida y salud.
+
+## Aseguradoras
+Las aseguradoras con las que trabaja son: Ambetter, Blue Cross, Community Health Choice, Oscar y UnitedHealthcare.
 
 ## Formas de pago
-[PENDIENTE: métodos de pago aceptados, si la asesora quiere que el asistente los mencione]
+Se aceptan Zelle y transferencia.
 
 ## Temas que el asistente NO debe tratar
 [PENDIENTE: cualquier tema que deba derivarse siempre a la asesora]

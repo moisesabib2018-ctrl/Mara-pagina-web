@@ -5,6 +5,9 @@ import { cleanWhatsapp, publicEnv } from "@/lib/public-env";
  * `null` = pendiente: los componentes NO deben renderizar nada para ese dato.
  * Nunca rellenar con datos de ejemplo.
  */
+/** Oficina (dato aportado por la asesora). */
+const office = { street: "15222 FM 2920, Ste H", city: "Tomball", region: "TX", postalCode: "77377" } as const;
+
 export const siteConfig = {
   name: "Blanchard Group LLC",
   /** Logo original, sin modificar (JPG cuadrado 1254×1254). */
@@ -18,11 +21,16 @@ export const siteConfig = {
     // WhatsApp de la asesora (dato aportado por el cliente). NEXT_PUBLIC_WHATSAPP, si existe, lo reemplaza.
     whatsapp: publicEnv.whatsapp ?? cleanWhatsapp("3462822240"),
     instagram: publicEnv.instagram, // NEXT_PUBLIC_INSTAGRAM_URL
-    email: publicEnv.email, // NEXT_PUBLIC_CONTACT_EMAIL
+    // Correo público del negocio (aportado por la asesora). NEXT_PUBLIC_CONTACT_EMAIL, si existe, lo reemplaza.
+    email: publicEnv.email ?? "blanchardgllc@gmail.com",
     phone: publicEnv.phone, // NEXT_PUBLIC_PHONE
-    address: null as string | null,
+    address: `${office.street}, ${office.city}, ${office.region} ${office.postalCode}` as string | null,
   },
-  /** Zona de servicio confirmada por el cliente. La dirección exacta sigue pendiente (contact.address). */
+  /** Oficina: 15222 FM 2920, Ste H, Tomball, TX 77377 (aportada por la asesora). */
+  office,
+  /** Horario de atención: lunes a viernes, 10:00 a 18:00 (hora del Centro). El texto mostrado está en content/business.ts. */
+  hours: { weekdays: [1, 2, 3, 4, 5], open: "10:00", close: "18:00" },
+  /** Zona de servicio confirmada por el cliente (área de Houston, Texas). */
   location: {
     city: "Houston",
     region: "Texas",
@@ -49,8 +57,12 @@ export const siteConfig = {
   },
   advisor: {
     name: "Mariamna Blanchard Hernandez" as string | null,
-    photo: { src: "/images/advisor-portrait.jpg", width: 1600, height: 1066 } as { src: string; width: number; height: number } | null,
-    bio: null as { es: string; en: string } | null, // biografía y credenciales: pendientes
+    photo: { src: "/images/mariamna-blanchard.jpg", width: 2400, height: 1600 } as { src: string; width: number; height: number } | null,
+    // Texto aportado por la asesora («Sobre ti»); adaptado a la página sin agregar datos.
+    bio: {
+      es: "Blanchard Group LLC, fundada por Mariamna Blanchard, surge de una vocación de servicio, del espíritu emprendedor y de la necesidad de reunir diferentes servicios profesionales en un solo lugar, brindando confianza, seguridad y atención personalizada. Desde 2024.",
+      en: "Blanchard Group LLC, founded by Mariamna Blanchard, grew out of a vocation for service, an entrepreneurial spirit, and the need to bring different professional services together in one place, offering trust, security, and personalized attention. Since 2024.",
+    } as { es: string; en: string } | null,
   },
   /** true mientras los textos legales (privacidad y términos) no estén revisados por un abogado: muestra un aviso. */
   legalDraft: true,
@@ -77,8 +89,8 @@ export const siteConfig = {
     maxAdvanceMonths: 3,
     /** Aviso mínimo antes de una cita (minutos). */
     minNoticeMinutes: 120,
-    /** Horario de EJEMPLO para la vista previa (el real lo definirá la asesora en Google Calendar). */
-    previewHours: { weekdays: [1, 2, 3, 4, 5], firstHour: 9, lastHour: 16 },
+    /** Horario de EJEMPLO para la vista previa, dentro del horario real (lun–vie 10:00–18:00; la última consulta empieza a las 17:00). El definitivo lo marcará la asesora en Google Calendar. */
+    previewHours: { weekdays: [1, 2, 3, 4, 5], firstHour: 10, lastHour: 17 },
   },
 } as const;
 

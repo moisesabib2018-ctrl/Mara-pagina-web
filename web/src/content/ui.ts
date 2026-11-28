@@ -40,6 +40,14 @@ const es = {
     titleAccent: "atención personalizada.",
     text: "Tus impuestos, tu negocio y tu familia merecen más que una respuesta rápida. Merecen alguien que te escuche, te oriente con claridad y te acompañe paso a paso. Atención cercana y personalizada.",
   },
+  credentials: {
+    eyebrow: "Credenciales",
+    title: "Certificaciones y licencias",
+    text: "Servicios profesionales reunidos en un solo lugar, con atención personalizada.",
+    certification: "Certificación",
+    license: "Licencia",
+    insurersTitle: "Aseguradoras con las que trabaja",
+  },
   services: {
     eyebrow: "Servicios",
     title: "Elige el servicio que necesitas",
@@ -61,7 +69,7 @@ const es = {
     text: "Hablas directamente con la asesora de Blanchard Group LLC sobre tu situación y tus preguntas.",
     text2: "Antes de tu cita puedes revisar la página del servicio para saber qué información conviene preparar.",
     photoAlt: ", asesora de Blanchard Group LLC",
-    facts: ["Consulta uno a uno de 45 minutos", "En persona en Houston, Texas", "En español o en inglés"],
+    facts: ["Consulta uno a uno de 45 minutos", "En persona o en línea, en todo EE. UU. y fuera del país", "En español o en inglés"],
   },
   booking: {
     eyebrow: "Agenda",
@@ -104,7 +112,9 @@ const es = {
     title: "Resolvemos tus dudas",
     items: [
       { q: "¿Cuánto dura una consulta?", a: "Cada consulta dura 45 minutos." },
-      { q: "¿Dónde atienden?", a: "Atendemos en persona en Houston, Texas." },
+      { q: "¿Dónde atienden?", a: "Atendemos en persona en nuestra oficina de Tomball, Texas, y en línea en todo EE. UU. y fuera del país. La dirección y el mapa están en la sección de contacto." },
+      { q: "¿Cuál es el horario de atención?", a: "De lunes a viernes, de 10:00 a. m. a 6:00 p. m." },
+      { q: "¿Qué formas de pago aceptan?", a: "Aceptamos Zelle y transferencia." },
       { q: "¿En qué idioma me atienden?", a: "En español o en inglés, como prefieras." },
       { q: "¿Cómo agendo mi cita?", a: "Elige un día y un horario disponibles en el calendario de esta página y confirma tu cita." },
       { q: "¿Qué debo tener a la mano?", a: "Depende del servicio. Cada página de servicio incluye una lista de información útil para preparar tu consulta." },
@@ -153,6 +163,15 @@ const es = {
     title: "Cuéntanos qué necesitas",
     text: "Escríbenos tu pregunta o duda. Tu mensaje le llega directamente a la asesora.",
     channels: "También puedes escribirnos por",
+    visit: {
+      title: "Visítanos",
+      address: "Dirección",
+      hours: "Horario",
+      appointments: "Citas",
+      payments: "Formas de pago",
+      directions: "Cómo llegar",
+      mapTitle: "Mapa con la ubicación de la oficina de Blanchard Group LLC",
+    },
     fields: {
       firstName: "Nombre",
       lastName: "Apellido",
@@ -293,6 +312,14 @@ const en: Dictionary = {
     titleAccent: "personalized attention.",
     text: "Your taxes, your business, and your family deserve more than a quick answer. They deserve someone who listens, guides you clearly, and walks with you step by step. Close, personalized attention.",
   },
+  credentials: {
+    eyebrow: "Credentials",
+    title: "Certifications and licenses",
+    text: "Professional services brought together in one place, with personalized attention.",
+    certification: "Certification",
+    license: "License",
+    insurersTitle: "Insurance carriers she works with",
+  },
   services: {
     eyebrow: "Services",
     title: "Choose the service you need",
@@ -314,7 +341,7 @@ const en: Dictionary = {
     text: "You speak directly with the Blanchard Group LLC advisor about your situation and your questions.",
     text2: "Before your appointment you can review the service page to know what information to prepare.",
     photoAlt: ", advisor at Blanchard Group LLC",
-    facts: ["One-on-one 45-minute consultation", "In person in Houston, Texas", "In English or Spanish"],
+    facts: ["One-on-one 45-minute consultation", "In person or online, across the U.S. and abroad", "In English or Spanish"],
   },
   booking: {
     eyebrow: "Booking",
@@ -357,7 +384,9 @@ const en: Dictionary = {
     title: "We answer your questions",
     items: [
       { q: "How long is a consultation?", a: "Each consultation lasts 45 minutes." },
-      { q: "Where are you located?", a: "We serve clients in person in Houston, Texas." },
+      { q: "Where are you located?", a: "We serve clients in person at our office in Tomball, Texas, and online across the U.S. and abroad. The address and map are in the contact section." },
+      { q: "What are your business hours?", a: "Monday to Friday, 10:00 AM to 6:00 PM." },
+      { q: "Which payment methods do you accept?", a: "We accept Zelle and bank transfer." },
       { q: "Which language do you speak?", a: "Spanish or English, whichever you prefer." },
       { q: "How do I book an appointment?", a: "Choose an available day and time on this page's calendar and confirm your appointment." },
       { q: "What should I have on hand?", a: "It depends on the service. Each service page includes a list of helpful information to prepare for your consultation." },
@@ -406,6 +435,15 @@ const en: Dictionary = {
     title: "Tell us what you need",
     text: "Send us your question or concern. Your message goes directly to the advisor.",
     channels: "You can also reach us through",
+    visit: {
+      title: "Visit us",
+      address: "Address",
+      hours: "Hours",
+      appointments: "Appointments",
+      payments: "Payment methods",
+      directions: "Get directions",
+      mapTitle: "Map showing the location of the Blanchard Group LLC office",
+    },
     fields: {
       firstName: "First name",
       lastName: "Last name",

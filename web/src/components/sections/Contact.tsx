@@ -6,6 +6,7 @@ import { ContactForm } from "@/components/forms/ContactForm";
 import { Container } from "@/components/ui/Container";
 import { channelIcon } from "@/components/ui/channel-icons";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { VisitUs } from "./VisitUs";
 
 export function Contact({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
@@ -37,6 +38,7 @@ export function Contact({ locale }: { locale: Locale }) {
               </ul>
             </div>
           ) : null}
+          <VisitUs locale={locale} />
         </div>
         <div className="rounded-2xl border border-line bg-white p-6 shadow-[0_22px_44px_-30px_rgba(4,27,60,0.35)] sm:p-8">
           <ContactForm locale={locale} labels={dict.contact} services={services.map((s) => ({ id: s.id, name: s.name[locale] }))} />
