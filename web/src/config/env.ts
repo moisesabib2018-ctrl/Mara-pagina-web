@@ -26,6 +26,8 @@ const serverSchema = z.object({
   CONTACT_EMAIL_FROM: z.string().optional(),
   /** Opcional: dirección de la API de correo (por defecto Resend). Útil para pruebas con un servidor falso. */
   CONTACT_EMAIL_API_URL: z.string().optional(),
+  /** URL de la web app de Apps Script de comentarios (termina en /exec). Solo del servidor: nunca en el navegador. */
+  TESTIMONIALS_API_URL: z.string().optional(),
 });
 
 export function getServerEnv() {
@@ -58,4 +60,9 @@ export function isChatEnabled(): boolean {
 export function isContactConfigured(): boolean {
   const ok = (v?: string) => Boolean(v?.trim());
   return ok(process.env.CONTACT_EMAIL_API_KEY) && ok(process.env.CONTACT_EMAIL_TO) && ok(process.env.CONTACT_EMAIL_FROM);
+}
+
+/** El formulario de comentarios funciona solo si está la URL de la web app de Apps Script. */
+export function isTestimonialsConfigured(): boolean {
+  return Boolean(process.env.TESTIMONIALS_API_URL?.trim());
 }

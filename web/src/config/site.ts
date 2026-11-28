@@ -56,9 +56,10 @@ export const siteConfig = {
   legalDraft: true,
   /**
    * true mientras no haya comentarios reales de clientes (content/testimonials.ts): muestra la sección con tarjetas de
-   * EJEMPLO y un aviso visible. Poner false (o llenar `testimonials`) antes del lanzamiento; nunca inventar opiniones.
+   * EJEMPLO y un aviso visible. En false desde que los comentarios llegan de la hoja (solo Estado = "Aprobado",
+   * vía GET /api/testimonials); nunca inventar opiniones.
    */
-  testimonialsPreview: true,
+  testimonialsPreview: false,
   locales: ["es", "en"] as const,
   defaultLocale: "es" as const,
   booking: {
