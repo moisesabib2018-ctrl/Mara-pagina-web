@@ -112,7 +112,7 @@ const es = {
     title: "Resolvemos tus dudas",
     items: [
       { q: "¿Cuánto dura una consulta?", a: "Cada consulta dura 45 minutos." },
-      { q: "¿Dónde atienden?", a: "Atendemos en persona en nuestra oficina de Tomball, Texas, y en línea en todo EE. UU. y fuera del país. La dirección y el mapa están en la sección de contacto." },
+      { q: "¿Dónde atienden?", a: "Atendemos en persona en el área de Houston, Texas, desde nuestra oficina en Tomball, y en línea en todo EE. UU. y fuera del país. La dirección y el mapa están en la sección de contacto." },
       { q: "¿Cuál es el horario de atención?", a: "De lunes a viernes, de 10:00 a. m. a 6:00 p. m." },
       { q: "¿Qué formas de pago aceptan?", a: "Aceptamos Zelle y transferencia." },
       { q: "¿En qué idioma me atienden?", a: "En español o en inglés, como prefieras." },
@@ -384,7 +384,7 @@ const en: Dictionary = {
     title: "We answer your questions",
     items: [
       { q: "How long is a consultation?", a: "Each consultation lasts 45 minutes." },
-      { q: "Where are you located?", a: "We serve clients in person at our office in Tomball, Texas, and online across the U.S. and abroad. The address and map are in the contact section." },
+      { q: "Where are you located?", a: "We serve clients in person across the Houston, Texas area, from our office in Tomball, and online across the U.S. and abroad. The address and map are in the contact section." },
       { q: "What are your business hours?", a: "Monday to Friday, 10:00 AM to 6:00 PM." },
       { q: "Which payment methods do you accept?", a: "We accept Zelle and bank transfer." },
       { q: "Which language do you speak?", a: "Spanish or English, whichever you prefer." },

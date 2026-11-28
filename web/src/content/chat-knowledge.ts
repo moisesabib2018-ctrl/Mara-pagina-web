@@ -31,7 +31,7 @@ Lunes a viernes, de 10:00 a. m. a 6:00 p. m.
 15222 FM 2920, Ste H, Tomball, TX 77377.
 
 ## Citas
-Las citas son presenciales (en la oficina de Tomball, Texas) o en línea, en todo EE. UU. y fuera del país.
+La asesora atiende en persona en toda el área de Houston, Texas; la oficina está en Tomball. Las citas son presenciales o en línea, en todo EE. UU. y fuera del país.
 
 ## Sobre la asesora y la empresa
 Blanchard Group LLC fue fundada por Mariamna Blanchard. Surge de una vocación de servicio, del espíritu emprendedor y de la necesidad de reunir diferentes servicios profesionales en un solo lugar, brindando confianza, seguridad y atención personalizada. Desde 2024.
