@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { isBookingConfigured } from "@/config/env";
 import { containsSensitiveData } from "@/lib/chat/guardrails";
 import { createRateLimiter } from "@/lib/chat/rate-limit";
@@ -12,6 +13,7 @@ const noStore = { "Cache-Control": "no-store" };
 
 /** Estado en tiempo de ejecución: la agenda consulta si está conectada al calendario real o si sigue en vista previa. */
 export async function GET() {
+  await connection();
   return Response.json({ enabled: isBookingConfigured() }, { headers: noStore });
 }
 

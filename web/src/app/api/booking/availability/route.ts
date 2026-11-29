@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { createRateLimiter } from "@/lib/chat/rate-limit";
 import { monthAvailability } from "@/lib/booking/service";
 import { googleConfigFromEnv } from "@/lib/google-calendar";
@@ -9,6 +10,7 @@ const noStore = { "Cache-Control": "no-store" };
 
 /** GET /api/booking/availability?month=YYYY-MM → { enabled, days: { "YYYY-MM-DD": ["10:00", …] } } */
 export async function GET(request: Request) {
+  await connection(); // siempre en tiempo de ejecución: depende de las variables de entorno y del calendario real, nunca del momento de compilar
   const cfg = googleConfigFromEnv();
   if (!cfg) return Response.json({ enabled: false, days: {} }, { headers: noStore });
   const month = new URL(request.url).searchParams.get("month") ?? "";

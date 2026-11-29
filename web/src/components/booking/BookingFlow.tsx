@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { siteConfig, type Locale } from "@/config/site";
 import type { Dictionary } from "@/content/ui";
 import { nowInZone } from "@/lib/dates";
@@ -61,8 +61,47 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
   const [mode, setMode] = useState<Mode>("phone");
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
   const [errors, setErrors] = useState<Errors>({});
+  // Agenda real: se consulta al servidor si está conectada a Google Calendar (si no, vista previa con horarios de ejemplo).
+  const [live, setLive] = useState<boolean | null>(null);
+  const [monthData, setMonthData] = useState<Record<string, Record<string, string[]> | "error">>({});
+  const [retry, setRetry] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [meetUrl, setMeetUrl] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState("");
+  const requested = useRef(new Set<string>());
+  const liveMonth = cursor ?? (now ? monthKey(now.slice(0, 10)) : null);
 
-  if (!now) return <div className="min-h-[28rem]" aria-hidden="true" />;
+  useEffect(() => {
+    fetch("/api/booking", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { enabled?: boolean }) => setLive(Boolean(d.enabled)))
+      .catch(() => setLive(false));
+  }, []);
+
+  useEffect(() => {
+    if (!live || !liveMonth || requested.current.has(liveMonth)) return;
+    const m = liveMonth;
+    requested.current.add(m);
+    fetch(`/api/booking/availability?month=${m}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("status"))))
+      .then((d: { days?: Record<string, string[]> }) => setMonthData((prev) => ({ ...prev, [m]: d.days ?? {} })))
+      .catch(() => setMonthData((prev) => ({ ...prev, [m]: "error" })));
+  }, [live, liveMonth, retry]);
+
+  /** Vuelve a pedir los horarios del mes (tras un error o si alguien acaba de tomar una hora). */
+  const reloadMonth = (m: string) => {
+    requested.current.delete(m);
+    setMonthData((prev) => {
+      const next = { ...prev };
+      delete next[m];
+      return next;
+    });
+    setRetry((n) => n + 1);
+  };
+
+  if (!now || live === null) return <div className="min-h-[28rem]" aria-hidden="true" />;
 
   const today = now.slice(0, 10);
   const lastDay = maxBookableDate(today, availability.maxAdvanceMonths);
@@ -71,10 +110,14 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
   const weeks = monthGrid(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, weekStart);
   // 2023-01-01 fue domingo: de ahí salen los nombres de los días en el orden de la semana del idioma
   const weekdayNames = Array.from({ length: 7 }, (_, i) => fmt(`2023-01-${String(1 + weekStart + i).padStart(2, "0")}`, locale, { weekday: "short" }));
-  const times = date ? slotsForDate(date, now, availability) : [];
+  const monthSlots = live && monthData[month] && monthData[month] !== "error" ? (monthData[month] as Record<string, string[]>) : null;
+  const loadingMonth = live && monthData[month] === undefined;
+  const monthFailed = live && monthData[month] === "error";
+  const slotsOf = (d: string) => (live ? (monthSlots?.[d] ?? []) : slotsForDate(d, now, availability));
+  const times = date ? slotsOf(date) : [];
   const canPrev = month > monthKey(today);
   const canNext = month < monthKey(lastDay);
-  const previewMode = booking.mode === "preview";
+  const previewMode = !live;
 
   const pickDate = (d: string) => {
     setDate(d);
@@ -96,6 +139,10 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
     setMode("phone");
     setForm({ name: "", phone: "", email: "" });
     setErrors({});
+    setMeetUrl(null);
+    setNotice(null);
+    setSubmitError(null);
+    if (live) reloadMonth(month);
   };
 
   const stepper = (
@@ -129,6 +176,11 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
         </p>
       ) : null}
       <div className="mb-6">{stepper}</div>
+      {notice ? (
+        <p role="alert" className="mb-5 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm font-medium text-red-900">
+          {notice}
+        </p>
+      ) : null}
 
       {step === 1 ? (
         <div className="grid gap-8 md:grid-cols-[1.15fr_1fr]">
@@ -164,10 +216,23 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
                 <span key={i}>{w.replace(".", "")}</span>
               ))}
             </div>
-            <div role="group" aria-labelledby={`${uid}-month`} className="mt-2 grid grid-cols-7 gap-1">
+            {loadingMonth ? (
+              <p role="status" className="mt-3 text-sm text-ink-soft">
+                {labels.loadingTimes}
+              </p>
+            ) : null}
+            {monthFailed ? (
+              <div role="alert" className="mt-3 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+                <p>{labels.loadError}</p>
+                <button type="button" onClick={() => reloadMonth(month)} className="mt-2 min-h-11 font-semibold underline underline-offset-4">
+                  {labels.retry}
+                </button>
+              </div>
+            ) : null}
+            <div role="group" aria-labelledby={`${uid}-month`} aria-busy={loadingMonth || undefined} className="mt-2 grid grid-cols-7 gap-1">
               {weeks.flat().map((d, i) => {
                 if (!d) return <span key={`e${i}`} />;
-                const available = slotsForDate(d, now, availability).length > 0;
+                const available = slotsOf(d).length > 0;
                 const selected = d === date;
                 return (
                   <button
@@ -204,7 +269,7 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
                 <>
                   <p className="mb-3 font-semibold first-letter:uppercase">{fmt(date, locale, { weekday: "long", day: "numeric", month: "long" })}</p>
                   {times.length === 0 ? (
-                    <p className="text-ink-soft">{labels.noTimes}</p>
+                    <p className="text-ink-soft">{loadingMonth ? labels.loadingTimes : labels.noTimes}</p>
                   ) : (
                     <ul className="grid grid-cols-2 gap-2">
                       {times.map((t) => (
@@ -246,9 +311,40 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
       {step === 2 && date && time ? (
         <form
           noValidate
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (validate()) setStep(3);
+            if (!validate() || sending) return;
+            if (!live) {
+              setStep(3); // vista previa: no se crea nada
+              return;
+            }
+            setSending(true);
+            setSubmitError(null);
+            try {
+              const res = await fetch("/api/booking", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ date, time, modality: mode, name: form.name, phone: form.phone, email: mode === "meet" ? form.email : "", locale, website: honeypot }),
+              });
+              const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; meetUrl?: string };
+              if (res.ok && data.ok) {
+                setMeetUrl(data.meetUrl ?? null);
+                setNotice(null);
+                setStep(3);
+              } else if (data.error === "slot_taken" || data.error === "invalid_slot") {
+                // Otra persona (o la asesora) ocupó esa hora: se vuelve a los horarios con los datos al día.
+                setNotice(labels.submitErrors.taken);
+                setTime(null);
+                setStep(1);
+                reloadMonth(date.slice(0, 7));
+              } else {
+                setSubmitError(res.status === 429 ? labels.submitErrors.rate : data.error === "sensitive" ? labels.submitErrors.sensitive : labels.submitErrors.generic);
+              }
+            } catch {
+              setSubmitError(labels.submitErrors.generic);
+            } finally {
+              setSending(false);
+            }
           }}
           className="mx-auto max-w-xl space-y-6"
         >
@@ -307,15 +403,25 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
             ) : null}
           </div>
 
+          {/* Honeypot: invisible para las personas; los robots suelen llenarlo. */}
+          <div className="hidden" aria-hidden="true">
+            <input name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          </div>
+
           <p className="text-sm leading-relaxed text-ink-soft">{labels.privacy}</p>
+          {submitError ? (
+            <p role="alert" className="text-sm font-medium text-red-800">
+              {submitError}
+            </p>
+          ) : null}
 
           <div className="flex items-center justify-between gap-3">
             <button type="button" onClick={() => setStep(1)} className="min-h-12 rounded-lg border border-navy/30 px-5 font-semibold transition-colors hover:border-navy hover:bg-navy-50">
               {labels.back}
             </button>
-            <button type="submit" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-gold px-6 font-semibold text-navy transition-colors hover:bg-gold-light">
-              {labels.confirm}
-              <ArrowRight width={18} height={18} />
+            <button type="submit" disabled={sending} className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-gold px-6 font-semibold text-navy transition-colors hover:bg-gold-light disabled:cursor-wait disabled:opacity-60">
+              {sending ? labels.submitting : labels.confirm}
+              {sending ? null : <ArrowRight width={18} height={18} />}
             </button>
           </div>
         </form>
@@ -326,8 +432,8 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
           <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-gold text-navy">
             <Check width={32} height={32} />
           </span>
-          <h3 className="mt-5 font-serif text-2xl sm:text-3xl">{labels.doneTitle}</h3>
-          <p className="mt-2 leading-relaxed text-ink-soft">{labels.doneText}</p>
+          <h3 className="mt-5 font-serif text-2xl sm:text-3xl">{live ? labels.liveDoneTitle : labels.doneTitle}</h3>
+          <p className="mt-2 leading-relaxed text-ink-soft">{live ? (mode === "meet" ? labels.liveDoneTextMeet : labels.liveDoneTextPhone) : labels.doneText}</p>
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-xl border border-line bg-ivory p-5 text-left text-sm sm:text-base">
             <dt className="text-ink-soft">{labels.summary.day}</dt>
             <dd className="font-semibold first-letter:uppercase">{fmt(date, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</dd>
@@ -344,6 +450,16 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
               </>
             ) : null}
           </dl>
+          {live && meetUrl ? (
+            <a
+              href={meetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-gold-dark underline underline-offset-4"
+            >
+              {labels.meetLink}
+            </a>
+          ) : null}
           <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
             <button type="button" onClick={restart} className="min-h-12 rounded-lg border border-navy/30 px-5 font-semibold transition-colors hover:border-navy hover:bg-navy-50">
               {labels.restart}
