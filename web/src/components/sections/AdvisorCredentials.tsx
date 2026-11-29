@@ -16,7 +16,7 @@ export function AdvisorCredentials({ locale }: { locale: Locale }) {
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold-tint text-gold-dark ring-1 ring-gold/40" aria-hidden="true">
           <Seal width={26} height={26} />
         </span>
-        <h3 className="font-serif text-lg leading-tight text-navy">{t.title}</h3>
+        <p className="font-serif text-lg leading-tight text-navy">{t.title}</p>
       </div>
       <ul className="mt-4 grid gap-x-5 gap-y-2 sm:grid-cols-2">
         {items.map((item) => (

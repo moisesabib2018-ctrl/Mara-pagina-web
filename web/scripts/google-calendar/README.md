@@ -14,6 +14,37 @@ Cuenta que se usa: **blanchardgllc@gmail.com** (es una cuenta de Gmail normal: e
 > Mientras no esté conectada, la agenda sigue en **vista previa** (horarios de ejemplo, no crea nada, con aviso visible).
 > Los nombres de los menús de Google Cloud cambian de vez en cuando; si algo no se llama igual, busca el equivalente.
 
+## Si Mariamna no puede ayudar: SIN pedirle su contraseña
+**Nunca hace falta su contraseña** (ni la clave de su correo). Si ella solo puede hacer una cosa de 2 minutos, que sea esta:
+
+1. **Mariamna comparte su calendario con tu cuenta de Google** (desde su celular o computadora, en Google Calendar):
+   *Configuración → su calendario → Compartir con personas o grupos específicos → Agregar personas → tu correo de Google →
+   permiso **«Hacer cambios en eventos»** → Enviar.* Tú aceptas la invitación desde tu correo.
+2. **Tú haces todo lo demás con TU cuenta** (pasos 1 a 4 de abajo: proyecto de Google Cloud, Calendar API, pantalla de
+   consentimiento publicada e ID de cliente).
+3. En el paso 5, inicia sesión con **tu** cuenta: `npm run google:auth -- --cuenta tu-correo@gmail.com`.
+4. En `web/.env.local` agrega la agenda de ella como destino:
+
+   ```
+   GOOGLE_CALENDAR_ID=blanchardgllc@gmail.com
+   ```
+
+5. `npm run doctor` debe decir «Agenda REAL conectada (blanchardgllc@gmail.com)». Las citas aparecen en el calendario de
+   ella y los horarios ocupados se leen del suyo.
+
+Qué cuidar con este método:
+- Si ella deja de compartir el calendario, la agenda deja de funcionar (vuelve el aviso de error al reservar).
+- Hay que **verificar en la primera prueba** que el enlace de Google Meet se crea y que la invitación sale bien. Si algo de
+  Meet no funcionara así, el plan B es que ella dé el permiso una sola vez con su propia cuenta (paso 5 normal, sin
+  contraseñas compartidas: ella escribe su clave ella misma en la ventana de Google).
+- Para el correo-resumen a ella (Resend) hace falta además un dominio verificado o su cuenta de Resend; es independiente de
+  este paso.
+
+**Por qué no compartir la contraseña:** es su correo de negocio (puede tener datos de clientes y trámites de impuestos y
+seguros), Google pide verificación en dos pasos y bloquearía el acceso desde otra computadora, y quien tenga la clave puede
+leer, borrar o cambiar todo. Compartir el calendario da exactamente el acceso que la página necesita y ella puede quitarlo
+cuando quiera.
+
 ## Pasos (una sola vez, ~20 minutos, con Mariamna presente en el paso 5)
 
 ### 1. Crear el proyecto en Google Cloud
