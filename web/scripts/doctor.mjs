@@ -215,6 +215,8 @@ else {
       const entry = fb.json?.calendars?.[calId] ?? Object.values(fb.json?.calendars ?? {})[0];
       if (fb.status === 200 && entry && !entry.errors?.length) {
         ok(`Agenda REAL conectada (${calId}): lee tu calendario (${(entry.busy ?? []).length} bloque(s) ocupado(s) en los próximos 7 días).`);
+        const hora = (iso) => (iso ? new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Chicago", dateStyle: "short", timeStyle: "short" }).format(new Date(iso)) : "?"); // hora de Houston
+        for (const b of entry.busy ?? []) info(`   ocupado: ${hora(b.start)} → ${hora(b.end)}  (hora de Houston; Google junta los que se traslapan)`);
         // ¿Qué citas ha creado la página? (solo fecha y hora, nunca nombres ni teléfonos)
         try {
           const since = new Date(now.getTime() - 14 * 864e5).toISOString();
@@ -225,7 +227,7 @@ else {
             if (items.length === 0) warn("Citas creadas por la página en esa agenda (últimas 2 semanas y próximas): NINGUNA todavía.");
             else {
               ok(`Citas creadas por la página en esa agenda (últimas 2 semanas y próximas): ${items.length}`);
-              for (const e of items) info(`   · ${String(e.start?.dateTime ?? e.start?.date ?? "?").replace("T", " ").slice(0, 16)} · ${e.status}${e.hangoutLink ? " · con Meet" : ""}`);
+              for (const e of items) info(`   · cita ${String(e.start?.dateTime ?? e.start?.date ?? "?").replace("T", " ").slice(0, 16)} · ${e.status}${e.hangoutLink ? " · con Meet" : ""}${e.created ? ` · reservada el ${hora(e.created)}` : ""}`);
               info("   Se ven en calendar.google.com iniciando sesión con la cuenta dueña de esa agenda.");
             }
           } else info(`(No pude listar las citas creadas: HTTP ${ev.status})`);
