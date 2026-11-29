@@ -59,11 +59,6 @@ export const siteConfig = {
     name: "Mariamna Blanchard Hernandez" as string | null,
     photo: { src: "/images/mariamna-blanchard.jpg", width: 2400, height: 1600 } as { src: string; width: number; height: number } | null,
     // Texto aportado por la asesora («Sobre ti»); adaptado a la página sin agregar datos.
-    /**
-     * Foto de la asesora al teléfono, para la tarjeta del calendario (paso «Fecha y hora»). Se espera en
-     * public/images/mariamna-llamada.jpg; mientras el archivo no exista, la tarjeta no se muestra (sin huecos).
-     */
-    callPhoto: { src: "/images/mariamna-llamada.jpg", width: 1600, height: 1067 } as { src: string; width: number; height: number } | null,
     bio: {
       es: "Blanchard Group LLC, fundada por Mariamna Blanchard, surge de una vocación de servicio, del espíritu emprendedor y de la necesidad de reunir diferentes servicios profesionales en un solo lugar, brindando confianza, seguridad y atención personalizada. Desde 2024.",
       en: "Blanchard Group LLC, founded by Mariamna Blanchard, grew out of a vocation for service, an entrepreneurial spirit, and the need to bring different professional services together in one place, offering trust, security, and personalized attention. Since 2024.",
