@@ -51,7 +51,7 @@ const inputClass =
  * Calendario de citas: elegir día y hora → modalidad (llamada o Google Meet) y datos → confirmación.
  * En modo "preview" muestra horarios de EJEMPLO con un aviso visible y no envía ni guarda nada.
  */
-export function BookingFlow({ locale, labels, onClose }: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void }) {
+function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void }) {
   const uid = useId();
   const now = useNow();
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -472,6 +472,26 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Agenda de la página. Si hay una página de citas de Google (NEXT_PUBLIC_GOOGLE_BOOKING_URL) se muestra incrustada
+ * (diseño de Google: horarios, límites y formulario se manejan desde Google Calendar); si no, el calendario propio.
+ */
+export function BookingFlow(props: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void }) {
+  const url = booking.googleEmbedUrl;
+  if (!url) return <CustomBookingFlow {...props} />;
+  const plain = url.replace(/[?&]gv=true/, "");
+  return (
+    <div>
+      <iframe title={props.labels.googleTitle} src={url} loading="lazy" className="h-[42rem] w-full rounded-lg border-0 bg-white sm:h-[46rem]" />
+      <p className="mt-3 text-center text-sm text-ink-soft">
+        <a href={plain} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-gold-dark underline underline-offset-4">
+          {props.labels.googleOpen}
+        </a>
+      </p>
     </div>
   );
 }

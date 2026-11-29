@@ -116,6 +116,8 @@ const es = {
     liveDoneTextPhone: "La asesora ya recibió tu cita. Te llamará al número que indicaste a la hora acordada.",
     liveDoneTextMeet: "La asesora ya recibió tu cita. Te enviamos la invitación con el enlace de Google Meet al correo que indicaste.",
     meetLink: "Abrir enlace de Google Meet",
+    googleTitle: "Calendario de Google para agendar una consulta con la asesora",
+    googleOpen: "¿No se ve bien? Abrir el calendario en una pestaña nueva",
   },
   faq: {
     eyebrow: "Preguntas frecuentes",
@@ -398,6 +400,8 @@ const en: Dictionary = {
     liveDoneTextPhone: "The advisor has received your appointment. She will call the number you provided at the agreed time.",
     liveDoneTextMeet: "The advisor has received your appointment. We sent the Google Meet invitation to the email you provided.",
     meetLink: "Open Google Meet link",
+    googleTitle: "Google calendar to book a consultation with the advisor",
+    googleOpen: "Not displaying well? Open the calendar in a new tab",
   },
   faq: {
     eyebrow: "Frequently asked questions",

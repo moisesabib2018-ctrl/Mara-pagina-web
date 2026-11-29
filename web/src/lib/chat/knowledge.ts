@@ -1,6 +1,6 @@
 import type { Locale } from "@/config/site";
 import { siteConfig } from "@/config/site";
-import { isBookingConfigured, isContactConfigured } from "@/config/env";
+import { isBookingAvailable, isContactConfigured } from "@/config/env";
 import { businessInfo } from "@/content/business";
 import { chatKnowledge } from "@/content/chat-knowledge";
 import { services } from "@/content/services";
@@ -16,7 +16,7 @@ export function buildContactOptions(): string[] {
   if (siteConfig.contact.whatsapp) {
     options.push(`WhatsApp: ${formatPhoneDisplay(siteConfig.contact.whatsapp)} (there is a green WhatsApp button at the bottom right of the website)`);
   }
-  if (isBookingConfigured()) {
+  if (isBookingAvailable()) {
     options.push(
       `Online booking: the "Book a consultation" button on the website opens a calendar to pick a day and time. Consultations last ${siteConfig.booking.consultationMinutes} minutes, by phone call or Google Meet video call.`,
     );

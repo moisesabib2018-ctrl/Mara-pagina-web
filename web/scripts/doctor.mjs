@@ -145,7 +145,23 @@ else warn(`Aún sin activar (faltan: ${mail.join(", ")}). El formulario se ve, p
 console.log("\n7) Agenda real (Google Calendar de la asesora)");
 const gId = env("GOOGLE_CLIENT_ID"), gSecret = env("GOOGLE_CLIENT_SECRET"), gRefresh = env("GOOGLE_REFRESH_TOKEN");
 const calId = env("GOOGLE_CALENDAR_ID") || "primary";
-if (env("BOOKING_ENABLED").toLowerCase() === "false") warn("La agenda real está apagada (BOOKING_ENABLED=false): se ve la vista previa con horarios de ejemplo.");
+const gbu = env("NEXT_PUBLIC_GOOGLE_BOOKING_URL");
+if (gbu) {
+  let valid = false;
+  try {
+    const src = gbu.match(/src\s*=\s*["']([^"']+)["']/i)?.[1] ?? gbu;
+    const u = new URL(src);
+    valid = u.protocol === "https:" && u.hostname === "calendar.google.com" && /^\/calendar(\/u\/\d+)?\/appointments\/schedules\/[\w-]+\/?$/.test(u.pathname);
+  } catch {}
+  if (valid) {
+    ok("La agenda usa la PÁGINA DE CITAS DE GOOGLE incrustada (el calendario propio no se muestra).");
+    info("Los horarios, el máximo por día y el formulario se manejan en Google Calendar. Se incrusta al compilar: reinicia con «npm run local» si la cambias.");
+  } else {
+    bad("NEXT_PUBLIC_GOOGLE_BOOKING_URL no es una dirección de página de citas de Google válida.");
+    info("→ Debe ser algo como https://calendar.google.com/calendar/appointments/schedules/…  (o el código <iframe> completo que da Google).");
+    todo.push("Corrige NEXT_PUBLIC_GOOGLE_BOOKING_URL (guía: scripts/google-calendar/PAGINA-DE-CITAS-GOOGLE.md) o déjala vacía para usar el calendario propio.");
+  }
+} else if (env("BOOKING_ENABLED").toLowerCase() === "false") warn("La agenda real está apagada (BOOKING_ENABLED=false): se ve la vista previa con horarios de ejemplo.");
 else if (!gId && !gSecret && !gRefresh) {
   warn("Agenda en VISTA PREVIA: los horarios son de ejemplo y no se crea ninguna cita.");
   todo.push("Para la agenda real: sigue scripts/google-calendar/README.md y ejecuta «npm run google:auth».");

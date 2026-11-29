@@ -39,6 +39,27 @@ export function cleanPhone(raw: string | undefined): string | null {
   return v && v.replace(/\D/g, "").length >= 7 ? v : null;
 }
 
+/**
+ * Página de citas de Google Calendar para incrustar (NEXT_PUBLIC_GOOGLE_BOOKING_URL). Acepta la dirección sola o el código
+ * <iframe> completo que da Google (extrae el src). Solo se admite calendar.google.com/calendar/appointments/schedules/…
+ * (nada de otros sitios dentro del iframe) y se agrega `gv=true`, que es lo que Google usa para la vista incrustada.
+ */
+export function cleanGoogleBookingUrl(raw: string | undefined): string | null {
+  let v = blank(raw);
+  if (!v) return null;
+  const src = v.match(/src\s*=\s*["']([^"']+)["']/i);
+  if (src) v = src[1];
+  try {
+    const u = new URL(v);
+    if (u.protocol !== "https:" || u.hostname !== "calendar.google.com") return null;
+    if (!/^\/calendar(\/u\/\d+)?\/appointments\/schedules\/[\w-]+\/?$/.test(u.pathname)) return null;
+    u.searchParams.set("gv", "true");
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
 export const publicEnv = {
   siteUrl: cleanHttpsUrl(process.env.NEXT_PUBLIC_SITE_URL),
   whatsapp: cleanWhatsapp(process.env.NEXT_PUBLIC_WHATSAPP),
@@ -46,4 +67,5 @@ export const publicEnv = {
   email: cleanEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL),
   phone: cleanPhone(process.env.NEXT_PUBLIC_PHONE),
   indexable: process.env.NEXT_PUBLIC_INDEXABLE === "true",
+  googleBooking: cleanGoogleBookingUrl(process.env.NEXT_PUBLIC_GOOGLE_BOOKING_URL),
 };

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { googleConfigFromEnv } from "@/lib/google-calendar";
+import { publicEnv } from "@/lib/public-env";
 
 /**
  * Variables de entorno del servidor. Se validan al llamar `getServerEnv()`,
@@ -82,4 +83,9 @@ export function isTestimonialsConfigured(): boolean {
 /** La agenda es REAL solo si están las credenciales de Google; si no, queda en vista previa (nunca finge crear citas). */
 export function isBookingConfigured(): boolean {
   return googleConfigFromEnv() !== null;
+}
+
+/** ¿Se puede reservar de verdad? Con el calendario propio conectado a Google o con la página de citas de Google incrustada. */
+export function isBookingAvailable(): boolean {
+  return isBookingConfigured() || publicEnv.googleBooking !== null;
 }

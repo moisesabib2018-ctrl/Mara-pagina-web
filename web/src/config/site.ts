@@ -82,6 +82,11 @@ export const siteConfig = {
      * y muestra un aviso visible. Pasará a "live" cuando se conecte la API de Google Calendar (pendiente).
      */
     mode: "preview" as "preview" | "live",
+    /**
+     * Si hay una página de citas de Google (NEXT_PUBLIC_GOOGLE_BOOKING_URL), la agenda de la página la muestra incrustada
+     * en lugar del calendario propio. Vacío = calendario propio (vista previa o conectado a Google Calendar).
+     */
+    googleEmbedUrl: publicEnv.googleBooking,
     consultationMinutes: 45,
     /** Descanso entre consultas: INTERNO, nunca se muestra al cliente (solo separa el inicio de cada horario). */
     breakMinutes: 15,

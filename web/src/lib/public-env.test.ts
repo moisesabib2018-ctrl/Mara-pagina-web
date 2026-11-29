@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanEmail, cleanHttpsUrl, cleanPhone, cleanWhatsapp } from "./public-env";
+import { cleanEmail, cleanGoogleBookingUrl, cleanHttpsUrl, cleanPhone, cleanWhatsapp } from "./public-env";
 import { buildWhatsappHref } from "./contact";
 
 describe("limpieza de datos públicos", () => {
@@ -16,6 +16,22 @@ describe("limpieza de datos públicos", () => {
     expect(cleanHttpsUrl("http://instagram.com/x")).toBeNull();
     expect(cleanHttpsUrl("javascript:alert(1)")).toBeNull();
     expect(cleanHttpsUrl("no es url")).toBeNull();
+  });
+  it("página de citas de Google: solo calendar.google.com/…/appointments/schedules/… y agrega gv=true", () => {
+    const base = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1abc_DEF-9";
+    expect(cleanGoogleBookingUrl(base)).toBe(`${base}?gv=true`);
+    expect(cleanGoogleBookingUrl(`${base}?gv=true`)).toBe(`${base}?gv=true`);
+    expect(cleanGoogleBookingUrl("https://calendar.google.com/calendar/u/0/appointments/schedules/AcZss123")).toContain("gv=true");
+    // acepta el código <iframe> completo que da Google
+    expect(cleanGoogleBookingUrl(`<iframe src="${base}?gv=true" style="border: 0" width="100%" height="600" frameborder="0"></iframe>`)).toBe(`${base}?gv=true`);
+  });
+  it("página de citas de Google: rechaza otros sitios, http y direcciones que no son de citas", () => {
+    expect(cleanGoogleBookingUrl("https://evil.example.com/calendar/appointments/schedules/abc")).toBeNull();
+    expect(cleanGoogleBookingUrl("http://calendar.google.com/calendar/appointments/schedules/abc")).toBeNull();
+    expect(cleanGoogleBookingUrl("https://calendar.google.com/calendar/u/0/r")).toBeNull();
+    expect(cleanGoogleBookingUrl("<iframe src=\"https://evil.example.com/x\"></iframe>")).toBeNull();
+    expect(cleanGoogleBookingUrl("")).toBeNull();
+    expect(cleanGoogleBookingUrl(undefined)).toBeNull();
   });
   it("correo y teléfono", () => {
     expect(cleanEmail("a@b.co")).toBe("a@b.co");
