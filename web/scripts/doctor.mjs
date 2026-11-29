@@ -171,7 +171,24 @@ else {
       const now = new Date();
       const fb = await get(`${api}/freeBusy`, { method: "POST", headers: { Authorization: `Bearer ${tk.json.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ timeMin: now.toISOString(), timeMax: new Date(now.getTime() + 7 * 864e5).toISOString(), items: [{ id: calId }] }) });
       const entry = fb.json?.calendars?.[calId] ?? Object.values(fb.json?.calendars ?? {})[0];
-      if (fb.status === 200 && entry && !entry.errors?.length) ok(`Agenda REAL conectada (${calId}): lee tu calendario (${(entry.busy ?? []).length} bloque(s) ocupado(s) en los próximos 7 días).`);
+      if (fb.status === 200 && entry && !entry.errors?.length) {
+        ok(`Agenda REAL conectada (${calId}): lee tu calendario (${(entry.busy ?? []).length} bloque(s) ocupado(s) en los próximos 7 días).`);
+        // ¿Qué citas ha creado la página? (solo fecha y hora, nunca nombres ni teléfonos)
+        try {
+          const since = new Date(now.getTime() - 14 * 864e5).toISOString();
+          const q = `privateExtendedProperty=${encodeURIComponent("source=blanchard-web")}&timeMin=${encodeURIComponent(since)}&singleEvents=true&orderBy=startTime&maxResults=15`;
+          const ev = await get(`${api}/calendars/${encodeURIComponent(calId)}/events?${q}`, { headers: { Authorization: `Bearer ${tk.json.access_token}` } });
+          if (ev.status === 200) {
+            const items = ev.json?.items ?? [];
+            if (items.length === 0) warn("Citas creadas por la página en esa agenda (últimas 2 semanas y próximas): NINGUNA todavía.");
+            else {
+              ok(`Citas creadas por la página en esa agenda (últimas 2 semanas y próximas): ${items.length}`);
+              for (const e of items) info(`   · ${String(e.start?.dateTime ?? e.start?.date ?? "?").replace("T", " ").slice(0, 16)} · ${e.status}${e.hangoutLink ? " · con Meet" : ""}`);
+              info("   Se ven en calendar.google.com iniciando sesión con la cuenta dueña de esa agenda.");
+            }
+          } else info(`(No pude listar las citas creadas: HTTP ${ev.status})`);
+        } catch { info("(No pude listar las citas creadas.)"); }
+      }
       else {
         bad(`Google no dejó leer la agenda (${fb.status}): ${String(fb.json?.error?.message ?? entry?.errors?.[0]?.reason ?? fb.text).replace(/\s+/g, " ").slice(0, 200)}`);
         if (fb.status === 403) info("→ Revisa que la «Google Calendar API» esté habilitada en el proyecto de Google Cloud (README, paso 2).");
