@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { googleConfigFromEnv } from "@/lib/google-calendar";
 
 /**
  * Variables de entorno del servidor. Se validan al llamar `getServerEnv()`,
@@ -28,6 +29,17 @@ const serverSchema = z.object({
   CONTACT_EMAIL_API_URL: z.string().optional(),
   /** URL de la web app de Apps Script de comentarios (termina en /exec). Solo del servidor: nunca en el navegador. */
   TESTIMONIALS_API_URL: z.string().optional(),
+  /** Agenda real (Google Calendar): credenciales OAuth de la asesora. Secretos: solo servidor. Ver scripts/google-calendar/README.md. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  GOOGLE_REFRESH_TOKEN: z.string().optional(),
+  /** Agenda donde se crean las citas. Por defecto la principal ("primary"). */
+  GOOGLE_CALENDAR_ID: z.string().optional(),
+  /** "false" apaga la agenda real y vuelve a la vista previa. */
+  BOOKING_ENABLED: z.string().optional(),
+  /** Opcionales: direcciones de Google (para pruebas con un servidor falso). */
+  GOOGLE_CALENDAR_API_URL: z.string().optional(),
+  GOOGLE_OAUTH_TOKEN_URL: z.string().optional(),
 });
 
 export function getServerEnv() {
@@ -65,4 +77,9 @@ export function isContactConfigured(): boolean {
 /** El formulario de comentarios funciona solo si está la URL de la web app de Apps Script. */
 export function isTestimonialsConfigured(): boolean {
   return Boolean(process.env.TESTIMONIALS_API_URL?.trim());
+}
+
+/** La agenda es REAL solo si están las credenciales de Google; si no, queda en vista previa (nunca finge crear citas). */
+export function isBookingConfigured(): boolean {
+  return googleConfigFromEnv() !== null;
 }
