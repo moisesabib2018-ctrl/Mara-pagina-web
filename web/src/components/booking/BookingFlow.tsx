@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { siteConfig, type Locale } from "@/config/site";
 import type { Dictionary } from "@/content/ui";
@@ -22,6 +23,7 @@ type Mode = "phone" | "meet";
 type Errors = Partial<Record<"name" | "phone" | "email", boolean>>;
 
 const { booking } = siteConfig;
+const { callPhoto, name: advisorName } = siteConfig.advisor;
 const availability: Availability = {
   ...booking.previewHours,
   weekdays: [...booking.previewHours.weekdays],
@@ -71,6 +73,13 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
   const [meetUrl, setMeetUrl] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
   const requested = useRef(new Set<string>());
+  // Foto de la asesora: solo se muestra cuando el archivo existe y cargó (si no, la tarjeta queda colapsada, sin huecos).
+  const [photoState, setPhotoState] = useState<"loading" | "ok" | "error">("loading");
+  const photoRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = photoRef.current;
+    if (img?.complete) setPhotoState(img.naturalWidth > 0 ? "ok" : "error"); // la imagen pudo cargar antes de que React tomara el control
+  }, []);
   const liveMonth = cursor ?? (now ? monthKey(now.slice(0, 10)) : null);
 
   useEffect(() => {
@@ -260,6 +269,38 @@ export function BookingFlow({ locale, labels, onClose }: { locale: Locale; label
           </div>
 
           <div className="md:border-l md:border-line md:pl-8">
+            {callPhoto ? (
+              <figure
+                aria-hidden={photoState === "ok" ? undefined : true}
+                className={cn(
+                  "relative overflow-hidden rounded-xl border border-gold/40 bg-ivory shadow-[0_18px_40px_-28px_rgba(4,27,60,0.55)]",
+                  photoState === "ok" ? "mb-5" : "pointer-events-none m-0 h-0 border-0 opacity-0 shadow-none",
+                )}
+              >
+                <div className="relative aspect-[16/8]">
+                  <Image
+                    ref={photoRef}
+                    src={callPhoto.src}
+                    alt={advisorName ? `${advisorName}${labels.photoAlt}` : ""}
+                    fill
+                    sizes="(min-width: 768px) 420px, calc(100vw - 4rem)"
+                    quality={85}
+                    loading="eager"
+                    onLoad={() => setPhotoState("ok")}
+                    onError={() => setPhotoState("error")}
+                    className="object-cover object-[60%_24%]"
+                  />
+                </div>
+                {advisorName ? (
+                  <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/90 via-navy/55 to-transparent px-4 pb-3 pt-10">
+                    <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-gold-light">{labels.advisorTag}</span>
+                    <span translate="no" className="block font-serif text-lg leading-tight text-white">
+                      {advisorName}
+                    </span>
+                  </figcaption>
+                ) : null}
+              </figure>
+            ) : null}
             <h3 className="font-serif text-xl sm:text-2xl">{labels.times}</h3>
             <p className="mt-1 text-sm text-ink-soft">{labels.timezone}</p>
             <div aria-live="polite" className="mt-4">
