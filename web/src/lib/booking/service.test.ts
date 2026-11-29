@@ -40,6 +40,13 @@ describe("disponibilidad real", () => {
     expect(days["2026-12-03"]).toBeUndefined();
     expect(days["2026-12-04"]).toHaveLength(8);
   });
+  it("un evento de 9:45 a 18:15 (hora de Houston) bloquea TODOS los horarios de ese día, pero no el siguiente", async () => {
+    // 9:45–18:15 CST = 15:45Z–00:15Z del día siguiente
+    const g = mockGoogle([{ start: "2026-12-01T15:45:00.000Z", end: "2026-12-02T00:15:00.000Z" }]);
+    const days = await monthAvailability("2026-12", { cfg: testConfig, fetchFn: g.fetchFn, now: NOW });
+    expect(days["2026-12-01"]).toBeUndefined(); // martes bloqueado: sin horarios
+    expect(days["2026-12-02"]).toHaveLength(8); // miércoles libre
+  });
   it("hoy respeta el aviso mínimo de 2 horas", async () => {
     const g = mockGoogle();
     const days = await monthAvailability("2026-11", { cfg: testConfig, fetchFn: g.fetchFn, now: "2026-11-30T12:30" }); // lunes 12:30
