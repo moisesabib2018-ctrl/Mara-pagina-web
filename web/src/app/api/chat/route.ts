@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   try {
     const backend: ChatBackend =
       provider === "gemini"
-        ? geminiBackend({ apiKey: (env.GEMINI_API_KEY || env.GOOGLE_API_KEY)!.trim(), model: env.GEMINI_MODEL!, baseUrl: env.GEMINI_BASE_URL?.trim() || undefined })
+        ? geminiBackend({ apiKey: (env.GEMINI_API_KEY || env.GOOGLE_API_KEY)!.trim(), model: env.GEMINI_MODEL!, fallbackModel: env.GEMINI_FALLBACK_MODEL, baseUrl: env.GEMINI_BASE_URL?.trim() || undefined })
         : anthropicBackend(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 }), env.ANTHROPIC_MODEL?.trim() || DEFAULT_MODEL);
     const reply = await generateReply({ locale, messages }, backend);
     return Response.json({ reply });

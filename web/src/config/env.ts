@@ -15,6 +15,8 @@ const serverSchema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GOOGLE_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().optional(),
+  /** Opcional: modelo de respaldo si el principal falla por límite de uso o por estar ocupado (429/5xx). */
+  GEMINI_FALLBACK_MODEL: z.string().optional(),
   /** Opcional: dirección de la API de Google (para pruebas con un servidor falso). */
   GEMINI_BASE_URL: z.string().optional(),
   /** Modelo del chatbot. Por defecto claude-opus-5-5 (ver src/lib/chat/respond.ts). */
