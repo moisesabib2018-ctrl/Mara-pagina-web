@@ -136,8 +136,8 @@ export async function createBooking(input: BookingInput, deps: BookingDeps): Pro
     busyCache.delete(`${deps.cfg.calendarId}:${monthKey(input.date)}`); // el mes cambió: la próxima consulta lo lee de nuevo
     try {
       await deps.notify?.(input, event);
-    } catch {
-      console.error("booking notify error"); // sin datos de la persona; la cita ya quedó creada
+    } catch (e) {
+      console.error("booking notify error", e instanceof Error ? e.message.slice(0, 200) : "unknown"); // sin datos de la persona; la cita ya quedó creada
     }
     return { ok: true as const, meet: input.modality === "meet", meetUrl: event.meetUrl };
   });

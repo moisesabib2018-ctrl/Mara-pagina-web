@@ -39,5 +39,9 @@ export async function notifyAdvisor(b: BookingInput, event: CreatedEvent): Promi
     body: JSON.stringify(mail),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`email ${res.status}`);
+  if (!res.ok) {
+    // El motivo lo da el servicio de correo (p. ej. «solo puedes enviar a tu propio correo»): no lleva datos de la persona.
+    const body = (await res.json().catch(() => null)) as { message?: string } | null;
+    throw new Error(`email ${res.status}${body?.message ? `: ${String(body.message).slice(0, 160)}` : ""}`);
+  }
 }

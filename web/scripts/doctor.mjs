@@ -138,7 +138,33 @@ else {
 // --- Correo del formulario de contacto ---
 console.log("\n6) Formulario de contacto (correo a la asesora)");
 const mail = ["CONTACT_EMAIL_API_KEY", "CONTACT_EMAIL_TO", "CONTACT_EMAIL_FROM"].filter((k) => !env(k));
-if (mail.length === 0) ok("Correo configurado (no envío pruebas desde aquí).");
+if (mail.length === 0) {
+  if (!args.includes("--probar-correo")) {
+    ok("Correo configurado.");
+    info("Para enviar un correo de PRUEBA de verdad y ver qué responde el servicio:  npm run doctor -- --probar-correo");
+  } else if (offline) warn("No se puede probar el correo en modo sin red.");
+  else {
+    const to = env("CONTACT_EMAIL_TO"), from = env("CONTACT_EMAIL_FROM"), key = env("CONTACT_EMAIL_API_KEY");
+    try {
+      const r = await get(env("CONTACT_EMAIL_API_URL") || "https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
+        body: JSON.stringify({ from, to: [to], subject: "Prueba del revisor — Blanchard Group", text: "Si lees esto, el correo de la página funciona. Puedes borrar este mensaje." }),
+      });
+      if (r.status >= 200 && r.status < 300) {
+        ok(`El servicio de correo ACEPTÓ el mensaje de prueba para ${to}.`);
+        info("→ Revisa la bandeja de entrada y también SPAM de ese correo (puede tardar un minuto).");
+      } else {
+        const why = mask(String(r.json?.message ?? r.json?.error ?? r.text).replace(/\s+/g, " "), key).slice(0, 260);
+        bad(`El servicio de correo respondió ${r.status}: ${why}`);
+        if (r.status === 401 || r.status === 403 && /api key/i.test(why)) info("→ La clave de Resend no es válida o no tiene permiso de envío. Crea otra en Resend → API Keys.");
+        else if (r.status === 403 || /testing emails|own email|verify a domain/i.test(why)) info(`→ Con onboarding@resend.dev, Resend solo entrega al correo con el que se CREÓ la cuenta de Resend. Que CONTACT_EMAIL_TO sea exactamente ese correo, o verifica un dominio en Resend.`);
+        else if (r.status === 422) info("→ El remitente (CONTACT_EMAIL_FROM) o el destinatario tienen un formato inválido. Ejemplo: Blanchard Group <onboarding@resend.dev>");
+        todo.push("Correo: corrige lo indicado arriba y repite «npm run doctor -- --probar-correo».");
+      }
+    } catch (e) { warn(`No pude conectar con el servicio de correo (${String(e.cause?.code ?? e.message)}).`); }
+  }
+}
 else warn(`Aún sin activar (faltan: ${mail.join(", ")}). El formulario se ve, pero el envío queda bloqueado con un aviso.`);
 
 // --- Agenda (Google Calendar) ---
