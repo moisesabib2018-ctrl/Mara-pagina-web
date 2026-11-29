@@ -41,11 +41,7 @@ const es = {
     text: "Tus impuestos, tu negocio y tu familia merecen más que una respuesta rápida. Merecen alguien que te escuche, te oriente con claridad y te acompañe paso a paso. Atención cercana y personalizada.",
   },
   credentials: {
-    eyebrow: "Credenciales",
     title: "Certificaciones y licencias",
-    text: "Servicios profesionales reunidos en un solo lugar, con atención personalizada.",
-    certification: "Certificación",
-    license: "Licencia",
     insurersTitle: "Aseguradoras con las que trabaja",
   },
   services: {
@@ -327,11 +323,7 @@ const en: Dictionary = {
     text: "Your taxes, your business, and your family deserve more than a quick answer. They deserve someone who listens, guides you clearly, and walks with you step by step. Close, personalized attention.",
   },
   credentials: {
-    eyebrow: "Credentials",
     title: "Certifications and licenses",
-    text: "Professional services brought together in one place, with personalized attention.",
-    certification: "Certification",
-    license: "License",
     insurersTitle: "Insurance carriers she works with",
   },
   services: {
