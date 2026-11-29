@@ -30,14 +30,14 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
         bullets: {
           es: [
             "Formulario de contacto: nombre, apellido, correo electrónico, teléfono (opcional), servicio de interés y tu mensaje.",
-            "Solicitud de cita: día y hora elegidos, modalidad (llamada o videollamada), nombre, teléfono y, si eliges videollamada, correo electrónico.",
+            "Cita: día y hora elegidos, modalidad (llamada o videollamada), nombre, teléfono y, si eliges videollamada, correo electrónico. Con la agenda conectada, la cita se crea en el calendario de Google de la asesora y, si eliges videollamada, Google envía la invitación con el enlace de Google Meet a tu correo.",
             "Comentarios de clientes: el nombre y el comentario que escribes. Se guardan en una hoja de cálculo de Google y solo se publican en el sitio después de que la asesora los revisa y aprueba.",
             "Asistente virtual: los mensajes que escribes en el chat. Se procesan con un proveedor de inteligencia artificial que, según su plan, puede revisarlos o usarlos para mejorar sus servicios; por eso no debes escribir datos sensibles.",
             "Datos técnicos básicos que registra el servidor (por ejemplo, dirección IP y tipo de navegador) para que el sitio funcione y para prevenir abusos.",
           ],
           en: [
             "Contact form: first name, last name, email, phone (optional), service of interest, and your message.",
-            "Appointment request: chosen day and time, format (phone call or video call), name, phone and, if you choose a video call, email.",
+            "Appointment: chosen day and time, format (phone call or video call), name, phone and, if you choose a video call, email. With scheduling connected, the appointment is created in the advisor's Google calendar and, if you choose a video call, Google sends the invitation with the Google Meet link to your email.",
             "Client comments: the name and comment you write. They are stored in a Google spreadsheet and are published on the site only after the advisor reviews and approves them.",
             "Virtual assistant: the messages you type in the chat. They are processed by an artificial intelligence provider that, depending on its plan, may review them or use them to improve its services; this is why you should not type sensitive data.",
             "Basic technical data the server records (for example, IP address and browser type) so the site works and to prevent abuse.",
@@ -131,8 +131,8 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: { es: "Citas y comunicaciones", en: "Appointments and communications" },
         paragraphs: {
-          es: ["Los horarios mostrados están sujetos a confirmación. Las consultas pueden realizarse por llamada telefónica o videollamada, según lo que elijas. No envíes datos sensibles por el sitio."],
-          en: ["The times shown are subject to confirmation. Consultations may be held by phone call or video call, as you choose. Do not send sensitive data through the website."],
+          es: ["Los horarios mostrados provienen del calendario de la asesora y pueden cambiar si ella debe reprogramar; en ese caso se te contactará. Las consultas pueden realizarse por llamada telefónica o videollamada, según lo que elijas. No envíes datos sensibles por el sitio."],
+          en: ["The times shown come from the advisor's calendar and may change if she needs to reschedule; in that case you will be contacted. Consultations may be held by phone call or video call, as you choose. Do not send sensitive data through the website."],
         },
       },
       {

@@ -141,4 +141,45 @@ const mail = ["CONTACT_EMAIL_API_KEY", "CONTACT_EMAIL_TO", "CONTACT_EMAIL_FROM"]
 if (mail.length === 0) ok("Correo configurado (no envío pruebas desde aquí).");
 else warn(`Aún sin activar (faltan: ${mail.join(", ")}). El formulario se ve, pero el envío queda bloqueado con un aviso.`);
 
+// --- Agenda (Google Calendar) ---
+console.log("\n7) Agenda real (Google Calendar de la asesora)");
+const gId = env("GOOGLE_CLIENT_ID"), gSecret = env("GOOGLE_CLIENT_SECRET"), gRefresh = env("GOOGLE_REFRESH_TOKEN");
+const calId = env("GOOGLE_CALENDAR_ID") || "primary";
+if (env("BOOKING_ENABLED").toLowerCase() === "false") warn("La agenda real está apagada (BOOKING_ENABLED=false): se ve la vista previa con horarios de ejemplo.");
+else if (!gId && !gSecret && !gRefresh) {
+  warn("Agenda en VISTA PREVIA: los horarios son de ejemplo y no se crea ninguna cita.");
+  todo.push("Para la agenda real: sigue scripts/google-calendar/README.md y ejecuta «npm run google:auth».");
+} else if (!gId || !gSecret) {
+  bad("Faltan GOOGLE_CLIENT_ID y/o GOOGLE_CLIENT_SECRET (los da Google Cloud al crear el «ID de cliente OAuth»).");
+  todo.push("Agenda: completa GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET (README, paso 4).");
+} else if (!gRefresh) {
+  bad("Falta el permiso de la asesora (GOOGLE_REFRESH_TOKEN).");
+  todo.push("Agenda: ejecuta «npm run google:auth» e inicia sesión con la cuenta de la asesora.");
+} else if (offline) ok("Agenda configurada; sin probar (modo sin red).");
+else {
+  try {
+    const tokenUrl = env("GOOGLE_OAUTH_TOKEN_URL") || "https://oauth2.googleapis.com/token";
+    const tk = await get(tokenUrl, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: gId, client_secret: gSecret, refresh_token: gRefresh, grant_type: "refresh_token" }) });
+    if (tk.status !== 200 || !tk.json?.access_token) {
+      const why = mask(mask(String(tk.json?.error_description ?? tk.json?.error ?? tk.text).replace(/\s+/g, " "), gSecret), gRefresh).slice(0, 200);
+      bad(`Google rechazó el permiso guardado (${tk.status}): ${why}`);
+      if (/invalid_grant/.test(String(tk.json?.error))) info("→ El permiso venció o fue revocado. Si la app de Google está en modo «Prueba», caduca a los 7 días: publícala (README, paso 3) y ejecuta «npm run google:auth» otra vez.");
+      else if (/invalid_client/.test(String(tk.json?.error))) info("→ El ID o el secreto del cliente no coinciden con los de Google Cloud.");
+      todo.push("Agenda: renueva el permiso con «npm run google:auth».");
+    } else {
+      const api = (env("GOOGLE_CALENDAR_API_URL") || "https://www.googleapis.com/calendar/v3").replace(/\/$/, "");
+      const now = new Date();
+      const fb = await get(`${api}/freeBusy`, { method: "POST", headers: { Authorization: `Bearer ${tk.json.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ timeMin: now.toISOString(), timeMax: new Date(now.getTime() + 7 * 864e5).toISOString(), items: [{ id: calId }] }) });
+      const entry = fb.json?.calendars?.[calId] ?? Object.values(fb.json?.calendars ?? {})[0];
+      if (fb.status === 200 && entry && !entry.errors?.length) ok(`Agenda REAL conectada (${calId}): lee tu calendario (${(entry.busy ?? []).length} bloque(s) ocupado(s) en los próximos 7 días).`);
+      else {
+        bad(`Google no dejó leer la agenda (${fb.status}): ${String(fb.json?.error?.message ?? entry?.errors?.[0]?.reason ?? fb.text).replace(/\s+/g, " ").slice(0, 200)}`);
+        if (fb.status === 403) info("→ Revisa que la «Google Calendar API» esté habilitada en el proyecto de Google Cloud (README, paso 2).");
+        if (entry?.errors?.length) info(`→ GOOGLE_CALENDAR_ID («${calId}») no existe o la cuenta no tiene acceso. Para la agenda principal déjalo vacío.`);
+        todo.push("Agenda: corrige lo indicado arriba y vuelve a ejecutar «npm run doctor».");
+      }
+    }
+  } catch (e) { warn(`No pude conectar con Google (${String(e.cause?.code ?? e.message)}). ¿Hay internet?`); }
+}
+
 console.log("\n" + (todo.length ? "Para dejarlo listo:\n" + todo.map((t) => `  • ${t}`).join("\n") : "✅ Todo en orden. Puedes abrir http://localhost:3000") + "\n");
