@@ -1,0 +1,8 @@
+# Netlify: el proyecto Next.js vive en web/. Netlify detecta Next.js y agrega solo su adaptador.
+[build]
+  base = "web"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
