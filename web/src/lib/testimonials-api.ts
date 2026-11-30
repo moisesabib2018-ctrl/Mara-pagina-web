@@ -55,24 +55,25 @@ export async function fetchApprovedTestimonials(apiUrl: string): Promise<Testimo
 }
 
 /**
- * Envía un comentario a la web app (doPost). Las web apps de Apps Script redirigen el POST con 302
- * a script.googleusercontent.com y ese redirect convierte el POST en GET: por eso se sigue a mano
- * (redirect: "manual") reenviando el POST a la URL de destino, hasta 2 saltos.
+ * Envía un comentario a la web app (doPost). Una web app de Apps Script ejecuta doPost en el PRIMER envío y
+ * responde 302 hacia script.googleusercontent.com; ese destino solo entrega el resultado con GET (un segundo POST
+ * allí falla con 405 y el comentario parecería no haberse enviado aunque ya quedó guardado). Por eso se sigue el
+ * redirect a mano: 301/302/303 → GET sin cuerpo; 307/308 conservan el método. Máximo 2 saltos.
  */
 export async function postTestimonial(apiUrl: string, input: { name: string; comment: string }): Promise<boolean> {
   let url = apiUrl;
+  let init: RequestInit = {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(input),
+  };
   for (let hop = 0; hop <= 2; hop++) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(input),
-      redirect: "manual",
-      ...timeout(10_000),
-    });
+    const res = await fetch(url, { ...init, redirect: "manual", ...timeout(10_000) });
     if (res.status === 301 || res.status === 302 || res.status === 303 || res.status === 307 || res.status === 308) {
       const location = res.headers.get("location");
       if (!location) return false;
       url = new URL(location, url).toString();
+      if (res.status !== 307 && res.status !== 308) init = { method: "GET", headers: { Accept: "application/json" } };
       continue;
     }
     const body = (await res.json().catch(() => null)) as { ok?: unknown; error?: unknown } | null;

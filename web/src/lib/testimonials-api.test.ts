@@ -40,24 +40,31 @@ describe("sheetRowToTestimonial", () => {
   });
 });
 
-// Servidor falso que imita a la web app de Apps Script: el POST a /exec redirige con 302
-// a /exec-final (como hace script.googleusercontent.com) y el GET devuelve los aprobados.
+// Servidor falso que imita a la web app de Apps Script: el POST a /exec GUARDA el comentario y redirige con 302
+// a /exec-final (como hace script.googleusercontent.com), que solo responde a GET (un POST allí da 405).
 let baseUrl = "";
 let lastPost: unknown = null;
+let saves = 0;
 const server = createServer((req, res) => {
   if (req.url === "/exec" && req.method === "POST") {
-    res.writeHead(302, { location: "/exec-final" });
-    res.end();
-    return;
-  }
-  if (req.url === "/exec-final" && req.method === "POST") {
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       lastPost = JSON.parse(body);
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true }));
+      saves++;
+      res.writeHead(302, { location: "/exec-final" });
+      res.end();
     });
+    return;
+  }
+  if (req.url === "/exec-final") {
+    if (req.method !== "GET") {
+      res.writeHead(405);
+      res.end("Method Not Allowed");
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true }));
     return;
   }
   if (req.url === "/exec" && req.method === "GET") {
@@ -80,10 +87,12 @@ beforeAll(
 afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 describe("cliente de la web app", () => {
-  it("POST sigue el redirect 302 y guarda el comentario", async () => {
+  it("POST sigue el redirect 302 con GET: guarda UNA sola vez y confirma", async () => {
     lastPost = null;
+    saves = 0;
     await expect(postTestimonial(`${baseUrl}/exec`, { name: "Ana", comment: "Muy buen servicio." })).resolves.toBe(true);
     expect(lastPost).toEqual({ name: "Ana", comment: "Muy buen servicio." });
+    expect(saves).toBe(1);
   });
   it("GET devuelve solo los aprobados como Testimonial", async () => {
     await expect(fetchApprovedTestimonials(`${baseUrl}/exec`)).resolves.toEqual([
