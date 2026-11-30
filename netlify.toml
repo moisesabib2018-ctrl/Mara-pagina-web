@@ -1,7 +1,9 @@
-# Netlify: el proyecto Next.js vive en web/. Netlify detecta Next.js y agrega solo su adaptador.
+# Netlify: el proyecto Next.js vive en web/ (monorepo). Sin "publish" ni el adaptador explícitos, Netlify publicaba la carpeta
+# web/ tal cual (código fuente) y toda dirección daba 404. "publish" es relativo a "base".
 [build]
   base = "web"
   command = "npm run build"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -10,3 +12,7 @@
   # Estas NO son secretos (son datos públicos de la página o nombres que ya aparecen en el código), así que se omiten.
   # Las claves de verdad (GEMINI_API_KEY, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, CONTACT_EMAIL_API_KEY, TESTIMONIALS_API_URL) siguen vigiladas.
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_WHATSAPP,NEXT_PUBLIC_INSTAGRAM_URL,NEXT_PUBLIC_CONTACT_EMAIL,NEXT_PUBLIC_PHONE,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_INDEXABLE,NEXT_PUBLIC_GOOGLE_BOOKING_URL,CHAT_PROVIDER,CHAT_ENABLED,CHAT_DAILY_LIMIT,BOOKING_ENABLED,GEMINI_MODEL,GEMINI_FALLBACK_MODEL,ANTHROPIC_MODEL,GOOGLE_CALENDAR_ID,CONTACT_EMAIL_TO,CONTACT_EMAIL_FROM"
+
+# Adaptador de Next.js de Netlify (rutas dinámicas, API, proxy y imágenes).
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
