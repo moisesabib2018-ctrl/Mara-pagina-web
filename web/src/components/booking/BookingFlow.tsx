@@ -63,6 +63,7 @@ function CustomBookingFlow({ locale, labels, onClose, topics, initialTopic }: { 
   const [mode, setMode] = useState<Mode>("phone");
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
   const [topic, setTopic] = useState(initialTopic ?? "");
+  const [topicError, setTopicError] = useState(false);
   const topicName = topic === "other" ? labels.topic.other : (topics.find((t) => t.id === topic)?.name ?? "");
   const [errors, setErrors] = useState<Errors>({});
   // Agenda real: se consulta al servidor si está conectada a Google Calendar (si no, vista previa con horarios de ejemplo).
@@ -143,6 +144,7 @@ function CustomBookingFlow({ locale, labels, onClose, topics, initialTopic }: { 
     setMode("phone");
     setForm({ name: "", phone: "", email: "" });
     setTopic(initialTopic ?? "");
+    setTopicError(false);
     setErrors({});
     setMeetUrl(null);
     setNotice(null);
@@ -188,18 +190,6 @@ function CustomBookingFlow({ locale, labels, onClose, topics, initialTopic }: { 
       ) : null}
 
       {step === 1 ? (
-        <>
-        <div className="mb-8 rounded-xl border border-gold/50 bg-ivory px-4 py-4 sm:px-5">
-          <label htmlFor={`${uid}-topic`} className="font-serif text-xl sm:text-2xl">{labels.topic.label}</label>
-          <select id={`${uid}-topic`} value={topic} aria-describedby={`${uid}-topic-h`} onChange={(e) => setTopic(e.target.value)} className={inputClass}>
-            <option value="">{labels.topic.placeholder}</option>
-            {topics.map((t) => (
-              <option key={t.id} value={t.id}>{t.name}</option>
-            ))}
-            <option value="other">{labels.topic.other}</option>
-          </select>
-          <p id={`${uid}-topic-h`} className="mt-1.5 text-sm text-ink-soft">{labels.topic.hint}</p>
-        </div>
         <div className="grid gap-8 md:grid-cols-[1.15fr_1fr]">
           <div>
             <div className="flex items-center justify-between">
@@ -312,19 +302,46 @@ function CustomBookingFlow({ locale, labels, onClose, topics, initialTopic }: { 
                 </>
               )}
             </div>
+            <div className="mt-6">
+              <label htmlFor={`${uid}-topic`} className="font-serif text-xl">{labels.topic.label}</label>
+              <select
+                id={`${uid}-topic`}
+                value={topic}
+                aria-invalid={topicError || undefined}
+                aria-describedby={`${uid}-topic-h${topicError ? ` ${uid}-topic-e` : ""}`}
+                onChange={(e) => {
+                  setTopic(e.target.value);
+                  setTopicError(false);
+                }}
+                className={inputClass}
+              >
+                <option value="">{labels.topic.placeholder}</option>
+                {topics.map((t) => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+                <option value="other">{labels.topic.other}</option>
+              </select>
+              <p id={`${uid}-topic-h`} className="mt-1.5 text-sm text-ink-soft">{labels.topic.hint}</p>
+              {topicError ? <p id={`${uid}-topic-e`} role="alert" className="mt-1 text-sm font-medium text-red-800">{labels.errors.topic}</p> : null}
+            </div>
             <button
               type="button"
-              disabled={!date || !time || topic === ""}
-              onClick={() => setStep(2)}
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-gold px-6 font-semibold text-navy transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-gold"
+              disabled={!date || !time}
+              onClick={() => {
+                if (topic === "") {
+                  setTopicError(true);
+                  document.getElementById(`${uid}-topic`)?.focus();
+                  return;
+                }
+                setStep(2);
+              }}
+              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-gold px-6 font-semibold text-navy transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-gold"
             >
               {labels.next}
               <ArrowRight width={18} height={18} />
             </button>
-            {topic === "" ? <p className="mt-2 text-center text-sm font-medium text-ink-soft">{labels.errors.topic}</p> : null}
           </div>
         </div>
-        </>
       ) : null}
 
       {step === 2 && date && time ? (
