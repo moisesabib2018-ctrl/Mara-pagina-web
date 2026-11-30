@@ -96,7 +96,12 @@ else {
     const r = await get(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gModel)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": gKey },
-      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Hola" }] }] }),
+      // Misma forma que la petición real del chat (instrucción de sistema + configuración de generación).
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: "Eres un asistente breve. Responde en español." }] },
+        contents: [{ role: "user", parts: [{ text: "¿Qué servicios ofrecen?" }] }],
+        generationConfig: { maxOutputTokens: 2000, temperature: 0.4 },
+      }),
     });
     if (r.status === 200) ok(`Google responde con el modelo «${gModel}».`);
     else {
@@ -119,6 +124,26 @@ else {
       else if (r.status === 400 || r.status === 403) { info("→ La clave no es válida o no tiene permiso. Crea una nueva en Google AI Studio."); todo.push("Reemplaza GEMINI_API_KEY por una clave válida."); }
     }
   } catch (e) { warn(`No pude conectar con Google (${mask(String(e.cause?.code ?? e.message), gKey)}). ¿Hay internet?`); }
+}
+
+// --- Chat por la ruta real del sitio (solo si el sitio está corriendo en tu computadora) ---
+if (!offline && (gKey || aKey)) {
+  try {
+    const r = await get("http://localhost:3000/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ locale: "es", messages: [{ role: "user", content: "¿Qué servicios ofrecen?" }] }),
+    }, 45000);
+    if (r.status === 200 && r.json?.reply) ok(`El chat del sitio responde: «${String(r.json.reply).replace(/\s+/g, " ").slice(0, 80)}…»`);
+    else {
+      bad(`El chat del sitio (localhost:3000) respondió ${r.status}${r.json?.error ? ` (${r.json.error})` : ""}.`);
+      if (r.json?.detail) info("Motivo: " + mask(String(r.json.detail), gKey));
+      else info("Mira en la Terminal donde corre «npm run local» la línea «chat error …»: ahí está el motivo.");
+      todo.push("El chat del sitio falla: pega aquí el motivo que muestra este revisor.");
+    }
+  } catch {
+    info("Para probar el chat real, deja corriendo «npm run local» en otra Terminal y vuelve a ejecutar «npm run doctor».");
+  }
 }
 
 // --- Comentarios (hoja de Google) ---
