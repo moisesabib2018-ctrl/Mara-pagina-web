@@ -7,6 +7,13 @@ import { publicEnv } from "@/lib/public-env";
  * no al importar, para que el sitio compile sin credenciales.
  * Todas son opcionales hasta que se integre cada servicio.
  */
+/** Número entero positivo opcional: vacío (como deja la plantilla `.env.example`) o inválido = no definido, no un error. */
+const optionalPositiveInt = z.preprocess((v) => {
+  if (typeof v !== "string" || v.trim() === "") return undefined;
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : undefined;
+}, z.number().optional());
+
 const serverSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   /** Proveedor del chat: "gemini" (Google) o "anthropic" (Claude). Si no se indica, se elige según la clave que exista. */
@@ -24,7 +31,7 @@ const serverSchema = z.object({
   /** "false" apaga el chatbot aunque exista la clave. */
   CHAT_ENABLED: z.string().optional(),
   /** Tope global de mensajes del chatbot por día (control de costo). */
-  CHAT_DAILY_LIMIT: z.coerce.number().int().positive().optional(),
+  CHAT_DAILY_LIMIT: optionalPositiveInt,
   CONTACT_EMAIL_API_KEY: z.string().optional(),
   CONTACT_EMAIL_TO: z.string().optional(),
   CONTACT_EMAIL_FROM: z.string().optional(),
