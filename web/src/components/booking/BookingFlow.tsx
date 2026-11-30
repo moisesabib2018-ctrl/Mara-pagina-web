@@ -51,7 +51,9 @@ const inputClass =
  * Calendario de citas: elegir día y hora → modalidad (llamada o Google Meet) y datos → confirmación.
  * En modo "preview" muestra horarios de EJEMPLO con un aviso visible y no envía ni guarda nada.
  */
-function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void }) {
+export type BookingTopicOption = { id: string; name: string };
+
+function CustomBookingFlow({ locale, labels, onClose, topics, initialTopic }: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void; topics: BookingTopicOption[]; initialTopic?: string | null }) {
   const uid = useId();
   const now = useNow();
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -60,6 +62,8 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
   const [time, setTime] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("phone");
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
+  const [topic, setTopic] = useState(initialTopic ?? "");
+  const topicName = topic === "other" ? labels.topic.other : (topics.find((t) => t.id === topic)?.name ?? "");
   const [errors, setErrors] = useState<Errors>({});
   // Agenda real: se consulta al servidor si está conectada a Google Calendar (si no, vista previa con horarios de ejemplo).
   const [live, setLive] = useState<boolean | null>(null);
@@ -138,6 +142,7 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
     setTime(null);
     setMode("phone");
     setForm({ name: "", phone: "", email: "" });
+    setTopic(initialTopic ?? "");
     setErrors({});
     setMeetUrl(null);
     setNotice(null);
@@ -183,6 +188,18 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
       ) : null}
 
       {step === 1 ? (
+        <>
+        <div className="mb-8 rounded-xl border border-gold/50 bg-ivory px-4 py-4 sm:px-5">
+          <label htmlFor={`${uid}-topic`} className="font-serif text-xl sm:text-2xl">{labels.topic.label}</label>
+          <select id={`${uid}-topic`} value={topic} aria-describedby={`${uid}-topic-h`} onChange={(e) => setTopic(e.target.value)} className={inputClass}>
+            <option value="">{labels.topic.placeholder}</option>
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>{t.name}</option>
+            ))}
+            <option value="other">{labels.topic.other}</option>
+          </select>
+          <p id={`${uid}-topic-h`} className="mt-1.5 text-sm text-ink-soft">{labels.topic.hint}</p>
+        </div>
         <div className="grid gap-8 md:grid-cols-[1.15fr_1fr]">
           <div>
             <div className="flex items-center justify-between">
@@ -297,15 +314,17 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
             </div>
             <button
               type="button"
-              disabled={!date || !time}
+              disabled={!date || !time || topic === ""}
               onClick={() => setStep(2)}
               className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-gold px-6 font-semibold text-navy transition-colors hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-gold"
             >
               {labels.next}
               <ArrowRight width={18} height={18} />
             </button>
+            {topic === "" ? <p className="mt-2 text-center text-sm font-medium text-ink-soft">{labels.errors.topic}</p> : null}
           </div>
         </div>
+        </>
       ) : null}
 
       {step === 2 && date && time ? (
@@ -324,7 +343,7 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
               const res = await fetch("/api/booking", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ date, time, modality: mode, name: form.name, phone: form.phone, email: mode === "meet" ? form.email : "", locale, website: honeypot }),
+                body: JSON.stringify({ date, time, modality: mode, topic, name: form.name, phone: form.phone, email: mode === "meet" ? form.email : "", locale, website: honeypot }),
               });
               const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; meetUrl?: string };
               if (res.ok && data.ok) {
@@ -351,6 +370,7 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold/50 bg-ivory px-4 py-3">
             <p className="font-semibold">
               <span className="first-letter:uppercase">{fmt(date, locale, { weekday: "long", day: "numeric", month: "long" })}</span> · {fmtTime(time, locale)}
+              {topicName ? <span className="block text-sm font-normal text-ink-soft">{topicName}</span> : null}
             </p>
             <button type="button" onClick={() => setStep(1)} className="min-h-11 px-1 text-sm font-semibold text-gold-dark underline underline-offset-4">
               {labels.change}
@@ -439,6 +459,8 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
             <dd className="font-semibold first-letter:uppercase">{fmt(date, locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</dd>
             <dt className="text-ink-soft">{labels.summary.time}</dt>
             <dd className="font-semibold">{fmtTime(time, locale)} – {fmtTime(endTime(time, availability), locale)}</dd>
+            <dt className="text-ink-soft">{labels.summary.topic}</dt>
+            <dd className="font-semibold">{topicName}</dd>
             <dt className="text-ink-soft">{labels.summary.mode}</dt>
             <dd className="font-semibold">{mode === "phone" ? labels.phoneCall.title : labels.meet.title}</dd>
             <dt className="text-ink-soft">{labels.summary.phone}</dt>
@@ -480,7 +502,7 @@ function CustomBookingFlow({ locale, labels, onClose }: { locale: Locale; labels
  * Agenda de la página. Si hay una página de citas de Google (NEXT_PUBLIC_GOOGLE_BOOKING_URL) se muestra incrustada
  * (diseño de Google: horarios, límites y formulario se manejan desde Google Calendar); si no, el calendario propio.
  */
-export function BookingFlow(props: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void }) {
+export function BookingFlow(props: { locale: Locale; labels: Dictionary["scheduler"]; onClose?: () => void; topics: BookingTopicOption[]; initialTopic?: string | null }) {
   const url = booking.googleEmbedUrl;
   if (!url) return <CustomBookingFlow {...props} />;
   const plain = url.replace(/[?&]gv=true/, "");

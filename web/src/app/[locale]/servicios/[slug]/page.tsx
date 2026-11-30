@@ -35,7 +35,7 @@ export default async function ServicePage({ params }: PageProps<"/[locale]/servi
     <>
       <JsonLd data={serviceJsonLd(service, locale)} />
       <ServiceDetail locale={locale} service={service} />
-      <Booking locale={locale} />
+      <Booking locale={locale} serviceId={service.id} />
     </>
   );
 }

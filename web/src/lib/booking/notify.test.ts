@@ -17,6 +17,12 @@ describe("aviso de cita a la asesora", () => {
     expect(m.subject).toBe("Nueva cita: Ana Pérez — 2026-12-03 10:00");
     expect(m.text).toContain("Enlace de Meet: https://meet.google.com/abc");
   });
+  it("el correo dice de qué tema es la cita", () => {
+    const withTopic = bookingSchema.parse({ ...booking, topic: "seguros-de-vida" });
+    const m = buildBookingEmail(withTopic, { id: "1" }, "Web <w@x.co>", "mara@x.co");
+    expect(m.subject).toBe("Nueva cita · Seguros de vida: Ana Pérez — 2026-12-03 10:00");
+    expect(m.text).toContain("Tema de la consulta: Seguros de vida");
+  });
   it("sin correo configurado no hace nada", async () => {
     const f = vi.fn();
     vi.stubGlobal("fetch", f);

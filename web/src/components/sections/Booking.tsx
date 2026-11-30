@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { siteConfig, type Locale } from "@/config/site";
 import { getDictionary } from "@/content/ui";
+import { getService, services } from "@/content/services";
 import { BookingFlow } from "@/components/booking/BookingFlow";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -10,7 +11,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
  * Con `siteConfig.advisor.agendaPhoto`, la asesora aparece en el fondo azul (foto con degradado azul para que el texto se lea
  * y el calendario blanco quede al frente); sin ella, el fondo azul liso.
  */
-export function Booking({ locale }: { locale: Locale }) {
+export function Booking({ locale, serviceId }: { locale: Locale; serviceId?: string }) {
   const dict = getDictionary(locale);
   const photo = siteConfig.advisor.agendaPhoto;
   return (
@@ -35,7 +36,7 @@ export function Booking({ locale }: { locale: Locale }) {
       <Container className="relative">
         <SectionHeading id="agenda-title" light eyebrow={dict.booking.eyebrow} title={dict.booking.title} text={dict.booking.text} />
         <div className="mt-10 rounded-2xl bg-white p-5 shadow-[0_30px_60px_-30px_rgba(0,0,0,0.5)] sm:p-8">
-          <BookingFlow locale={locale} labels={dict.scheduler} />
+          <BookingFlow locale={locale} labels={dict.scheduler} topics={services.map((s) => ({ id: s.id, name: s.name[locale] }))} initialTopic={serviceId && getService(serviceId) ? serviceId : null} />
         </div>
       </Container>
     </section>

@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { siteConfig } from "@/config/site";
+import { bookingTopicIds } from "@/config/service-slugs";
+import { getService } from "@/content/services";
 import { liveAvailability } from "@/lib/booking/config";
 import { nextMonthStart, zonedToUtc } from "@/lib/booking/time";
 import { nowInZone } from "@/lib/dates";
@@ -18,6 +20,8 @@ export const bookingSchema = z
       .pipe(z.string().min(2).max(100)),
     phone: z.string().trim().max(25).refine(isValidPhone),
     email: z.string().trim().max(150).default(""),
+    /** Tema de la consulta (uno de los seis servicios u «other»). Opcional por compatibilidad. */
+    topic: z.enum(bookingTopicIds).optional(),
     locale: z.enum(siteConfig.locales),
     website: z.string().max(200).optional(), // honeypot
   })
@@ -90,6 +94,12 @@ function withLock<T>(key: string, fn: () => Promise<T>): Promise<T> {
 const esModality = { phone: "Llamada telefónica", meet: "Videollamada por Google Meet" } as const;
 
 /** Evento para la agenda de la asesora (en español: es su calendario). */
+/** Nombre del tema en español (lo lee la asesora); sin tema = null. */
+export function topicLabel(topic: BookingInput["topic"]): string | null {
+  if (!topic) return null;
+  return topic === "other" ? "Otra consulta / aún no sabe" : (getService(topic)?.name.es ?? null);
+}
+
 export function buildEvent(b: BookingInput, a: Availability, zone: string) {
   const start = `${b.date}T${b.time}:00`;
   const end = `${b.date}T${endTime(b.time, a)}:00`;
@@ -97,13 +107,14 @@ export function buildEvent(b: BookingInput, a: Availability, zone: string) {
     `Nombre: ${b.name}`,
     `Teléfono: ${b.phone}`,
     ...(b.email ? [`Correo: ${b.email}`] : []),
+    ...(topicLabel(b.topic) ? [`Tema de la consulta: ${topicLabel(b.topic)}`] : []),
     `Modalidad: ${esModality[b.modality]}`,
     `Idioma de la página: ${b.locale === "es" ? "español" : "inglés"}`,
     "",
     "Reservada desde el sitio web de Blanchard Group LLC.",
   ];
   return {
-    summary: `Consulta (${b.modality === "phone" ? "llamada" : "Meet"}) — ${b.name}`,
+    summary: `${topicLabel(b.topic) ?? "Consulta"} (${b.modality === "phone" ? "llamada" : "Meet"}) — ${b.name}`,
     description: lines.join("\n"),
     ...(b.modality === "phone" ? { location: `Llamar al ${b.phone}` } : {}),
     start: { dateTime: start, timeZone: zone },

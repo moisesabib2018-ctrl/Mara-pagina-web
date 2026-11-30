@@ -137,6 +137,16 @@ describe("crear la cita", () => {
     expect(g.events).toHaveLength(1);
     spy.mockRestore();
   });
+  it("buildEvent: el tema de la consulta va en el título y en la descripción; sin tema, como antes", () => {
+    const ev = buildEvent(parsed({ topic: "taxes-corporativos" }) as BookingInput, A, Z);
+    expect(ev.summary).toBe("Taxes corporativos (llamada) — Ana Pérez");
+    expect(ev.description).toContain("Tema de la consulta: Taxes corporativos");
+    expect(buildEvent(parsed({ topic: "other" }) as BookingInput, A, Z).description).toContain("Tema de la consulta: Otra consulta");
+    expect(buildEvent(parsed({}) as BookingInput, A, Z).summary).toBe("Consulta (llamada) — Ana Pérez");
+  });
+  it("el tema debe ser uno de los seis servicios u «other»", () => {
+    expect(bookingSchema.safeParse({ ...parsed({}), topic: "inventado" }).success).toBe(false);
+  });
   it("buildEvent: la descripción lleva los datos y el idioma de la página", () => {
     const ev = buildEvent(parsed({ locale: "en" }) as BookingInput, A, Z);
     expect(ev.description).toContain("Idioma de la página: inglés");

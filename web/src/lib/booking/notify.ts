@@ -1,6 +1,6 @@
 import { isContactConfigured } from "@/config/env";
 import { siteConfig } from "@/config/site";
-import type { BookingInput } from "@/lib/booking/service";
+import { topicLabel, type BookingInput } from "@/lib/booking/service";
 import type { CreatedEvent } from "@/lib/google-calendar";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -15,6 +15,7 @@ export function buildBookingEmail(b: BookingInput, event: CreatedEvent, from: st
     `Nombre: ${b.name}`,
     `Teléfono: ${b.phone}`,
     ...(b.email ? [`Correo: ${b.email}`] : []),
+    ...(topicLabel(b.topic) ? [`Tema de la consulta: ${topicLabel(b.topic)}`] : []),
     `Modalidad: ${b.modality === "phone" ? "Llamada telefónica" : "Videollamada por Google Meet"}`,
     ...(event.meetUrl ? [`Enlace de Meet: ${event.meetUrl}`] : []),
     ...(event.htmlLink ? [`Ver en Google Calendar: ${event.htmlLink}`] : []),
@@ -23,7 +24,7 @@ export function buildBookingEmail(b: BookingInput, event: CreatedEvent, from: st
     from,
     to: [to],
     ...(b.email ? { reply_to: b.email } : {}),
-    subject: `Nueva cita: ${b.name} — ${b.date} ${b.time}`,
+    subject: `Nueva cita${topicLabel(b.topic) ? ` · ${topicLabel(b.topic)}` : ""}: ${b.name} — ${b.date} ${b.time}`,
     text: lines.join("\n"),
     html: `<p>${lines.map(esc).join("<br>")}</p>`,
   };
