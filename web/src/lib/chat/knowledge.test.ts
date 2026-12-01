@@ -3,7 +3,7 @@ import { buildContactOptions, buildKnowledge, buildSystemPrompt, cleanCustomKnow
 
 describe("conocimiento del asistente", () => {
   it("incluye el WhatsApp real de la asesora", () => {
-    expect(buildKnowledge("es")).toContain("+1 (346) 282-2240");
+    expect(buildKnowledge("es")).toContain("+1 (832) 799-8805");
     expect(buildContactOptions().join(" ")).toContain("WhatsApp");
   });
   it("no ofrece como activos el calendario en vista previa ni el formulario sin correo", () => {

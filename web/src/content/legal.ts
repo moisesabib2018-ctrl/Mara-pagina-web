@@ -20,8 +20,8 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: { es: "Quiénes somos", en: "Who we are" },
         paragraphs: {
-          es: ["Este sitio pertenece a Blanchard Group LLC, que atiende en Houston, Texas, en español e inglés."],
-          en: ["This website belongs to Blanchard Group LLC, which serves clients in Houston, Texas, in English and Spanish."],
+          es: ["Este sitio pertenece a Blanchard Group LLC, que atiende en Houston, Texas. Por ahora, la atención es en español."],
+          en: ["This website belongs to Blanchard Group LLC, which serves clients in Houston, Texas. For now, service is in Spanish only."],
         },
       },
       {

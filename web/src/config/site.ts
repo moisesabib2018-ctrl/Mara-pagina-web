@@ -18,8 +18,8 @@ export const siteConfig = {
   indexable: publicEnv.indexable,
   contact: {
     // Se configuran con variables de entorno (ver .env.example). null = no se muestra.
-    // WhatsApp de la asesora (dato aportado por el cliente). NEXT_PUBLIC_WHATSAPP, si existe, lo reemplaza.
-    whatsapp: publicEnv.whatsapp ?? cleanWhatsapp("3462822240"),
+    // Número corporativo de la asesora, (832) 799-8805 (dato aportado por el cliente). NEXT_PUBLIC_WHATSAPP, si existe, lo reemplaza.
+    whatsapp: publicEnv.whatsapp ?? cleanWhatsapp("8327998805"),
     instagram: publicEnv.instagram, // NEXT_PUBLIC_INSTAGRAM_URL
     // Correo público del negocio (aportado por la asesora). NEXT_PUBLIC_CONTACT_EMAIL, si existe, lo reemplaza.
     email: publicEnv.email ?? "blanchardgllc@gmail.com",

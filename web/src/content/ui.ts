@@ -4,7 +4,7 @@ import type { Locale } from "@/config/site";
 const es = {
   meta: {
     description:
-      "Blanchard Group LLC: asesoría en taxes individuales y corporativos, creación de empresas, ITIN y seguros de vida y de salud. Atención en persona en Houston, Texas, en español e inglés.",
+      "Blanchard Group LLC: asesoría en taxes individuales y corporativos, creación de empresas, ITIN y seguros de vida y de salud. Atención en persona en Houston, Texas. Por ahora, atención en español.",
   },
   a11y: {
     skip: "Saltar al contenido",
@@ -65,7 +65,7 @@ const es = {
     text: "Hablas directamente con la asesora de Blanchard Group LLC sobre tu situación y tus preguntas.",
     text2: "Antes de tu cita puedes revisar la página del servicio para saber qué información conviene preparar.",
     photoAlt: ", asesora de Blanchard Group LLC",
-    facts: ["Consulta uno a uno de 45 minutos", "En persona o en línea, en todo EE. UU. y fuera del país", "En español o en inglés"],
+    facts: ["Consulta uno a uno de 45 minutos", "En persona o en línea, en todo EE. UU. y fuera del país", "Atención en español"],
   },
   booking: {
     eyebrow: "Agenda",
@@ -128,12 +128,12 @@ const es = {
       { q: "¿Dónde atienden?", a: "Atendemos en persona en el área de Houston, Texas, desde nuestra oficina en Tomball, y en línea en todo EE. UU. y fuera del país. La dirección y el mapa están en la sección de contacto." },
       { q: "¿Cuál es el horario de atención?", a: "De lunes a viernes, de 10:00 a. m. a 6:00 p. m." },
       { q: "¿Qué formas de pago aceptan?", a: "Aceptamos Zelle y transferencia." },
-      { q: "¿En qué idioma me atienden?", a: "En español o en inglés, como prefieras." },
+      { q: "¿En qué idioma me atienden?", a: "Por ahora la atención es solo en español." },
       { q: "¿Cómo agendo mi cita?", a: "Elige un día y un horario disponibles en el calendario de esta página y confirma tu cita." },
       { q: "¿Qué debo tener a la mano?", a: "Depende del servicio. Cada página de servicio incluye una lista de información útil para preparar tu consulta." },
       { q: "¿Cuánto cuestan los servicios?", a: "El costo depende de cada caso. En este sitio no se publican precios; pregunta por tu situación al agendar o al contactar a la asesora." },
       { q: "¿El asistente virtual reemplaza a la asesora?", a: "No. El asistente ofrece orientación general y te ayuda a llegar a la asesora. Para tu caso particular, agenda una consulta. Por tu seguridad, no compartas números de seguro social, datos médicos ni información bancaria en el chat." },
-      { q: "¿Puedo usar el sitio en inglés?", a: "Sí. Usa el selector de idioma en la parte superior de la página." },
+      { q: "¿Puedo usar el sitio en inglés?", a: "Sí, el sitio se puede ver en inglés con el selector de idioma en la parte superior. Por ahora, la atención con la asesora es solo en español." },
     ],
   },
   testimonials: {
@@ -230,7 +230,7 @@ const es = {
   local: {
     eyebrow: "Houston, Texas",
     title: "De Houston, para todo Estados Unidos",
-    text: "En Blanchard Group LLC te acompañamos en cada paso con tus seguros y taxes, en español o inglés. Te atendemos de forma virtual en los 50 estados o en persona en Houston. Sin call centers ni respuestas genéricas: trato directo con una asesora real que entiende tus metas.",
+    text: "En Blanchard Group LLC te acompañamos en cada paso con tus seguros y taxes, en español. Te atendemos de forma virtual en los 50 estados o en persona en Houston. Sin call centers ni respuestas genéricas: trato directo con una asesora real que entiende tus metas.",
     cta: "Agenda tu consulta",
     creditPrefix: "Foto:",
     creditSuffix: "vía Wikimedia Commons. Recortada y con capa de color.",
@@ -238,7 +238,7 @@ const es = {
   footer: {
     services: "Servicios",
     explore: "Explorar",
-    tagline: "Taxes, empresas y seguros · Houston, Texas · Atención en español e inglés",
+    tagline: "Taxes, empresas y seguros · Houston, Texas · Atención en español",
     privacy: "Privacidad",
     terms: "Términos",
     contact: "Contacto",
@@ -289,7 +289,7 @@ export type Dictionary = typeof es;
 const en: Dictionary = {
   meta: {
     description:
-      "Blanchard Group LLC: guidance on individual and corporate taxes, business formation, ITIN, and life and health insurance. In-person service in Houston, Texas, in English and Spanish.",
+      "Blanchard Group LLC: guidance on individual and corporate taxes, business formation, ITIN, and life and health insurance. In-person service in Houston, Texas. For now, service is in Spanish only.",
   },
   a11y: {
     skip: "Skip to content",
@@ -350,7 +350,7 @@ const en: Dictionary = {
     text: "You speak directly with the Blanchard Group LLC advisor about your situation and your questions.",
     text2: "Before your appointment you can review the service page to know what information to prepare.",
     photoAlt: ", advisor at Blanchard Group LLC",
-    facts: ["One-on-one 45-minute consultation", "In person or online, across the U.S. and abroad", "In English or Spanish"],
+    facts: ["One-on-one 45-minute consultation", "In person or online, across the U.S. and abroad", "Service in Spanish only, for now"],
   },
   booking: {
     eyebrow: "Booking",
@@ -413,12 +413,12 @@ const en: Dictionary = {
       { q: "Where are you located?", a: "We serve clients in person across the Houston, Texas area, from our office in Tomball, and online across the U.S. and abroad. The address and map are in the contact section." },
       { q: "What are your business hours?", a: "Monday to Friday, 10:00 AM to 6:00 PM." },
       { q: "Which payment methods do you accept?", a: "We accept Zelle and bank transfer." },
-      { q: "Which language do you speak?", a: "Spanish or English, whichever you prefer." },
+      { q: "Which language do you speak?", a: "For now, service is in Spanish only." },
       { q: "How do I book an appointment?", a: "Choose an available day and time on this page's calendar and confirm your appointment." },
       { q: "What should I have on hand?", a: "It depends on the service. Each service page includes a list of helpful information to prepare for your consultation." },
       { q: "How much do the services cost?", a: "Cost depends on each case. Prices are not published on this site; ask about your situation when booking or contacting the advisor." },
       { q: "Does the virtual assistant replace the advisor?", a: "No. The assistant offers general guidance and helps you reach the advisor. For your particular case, book a consultation. For your safety, do not share Social Security numbers, medical details, or banking information in the chat." },
-      { q: "Can I use the site in Spanish?", a: "Yes. Use the language selector at the top of the page." },
+      { q: "Can I use the site in Spanish?", a: "Yes. Use the language selector at the top of the page. For now, service with the advisor is in Spanish only." },
     ],
   },
   testimonials: {
@@ -515,7 +515,7 @@ const en: Dictionary = {
   local: {
     eyebrow: "Houston, Texas",
     title: "From Houston, for all of the United States",
-    text: "At Blanchard Group LLC we guide you every step of the way with your insurance and taxes, in English or Spanish. We serve you virtually in all 50 states or in person in Houston. No call centers or generic answers: direct contact with a real advisor who understands your goals.",
+    text: "At Blanchard Group LLC we guide you every step of the way with your insurance and taxes, in Spanish. We serve you virtually in all 50 states or in person in Houston. No call centers or generic answers: direct contact with a real advisor who understands your goals.",
     cta: "Book your consultation",
     creditPrefix: "Photo:",
     creditSuffix: "via Wikimedia Commons. Cropped, with a color overlay.",
@@ -523,7 +523,7 @@ const en: Dictionary = {
   footer: {
     services: "Services",
     explore: "Explore",
-    tagline: "Taxes, business and insurance · Houston, Texas · Service in English and Spanish",
+    tagline: "Taxes, business and insurance · Houston, Texas · Service in Spanish only",
     privacy: "Privacy",
     terms: "Terms",
     contact: "Contact",
