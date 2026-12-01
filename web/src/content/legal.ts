@@ -20,8 +20,8 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: { es: "Quiénes somos", en: "Who we are" },
         paragraphs: {
-          es: ["Este sitio pertenece a Blanchard Group LLC, que atiende en Houston, Texas, en español e inglés."],
-          en: ["This website belongs to Blanchard Group LLC, which serves clients in Houston, Texas, in English and Spanish."],
+          es: ["Este sitio pertenece a Blanchard Group LLC, que atiende en Houston, Texas. Por ahora, la atención es en español."],
+          en: ["This website belongs to Blanchard Group LLC, which serves clients in Houston, Texas. For now, service is in Spanish only."],
         },
       },
       {
@@ -30,13 +30,15 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
         bullets: {
           es: [
             "Formulario de contacto: nombre, apellido, correo electrónico, teléfono (opcional), servicio de interés y tu mensaje.",
-            "Solicitud de cita: día y hora elegidos, modalidad (llamada o videollamada), nombre, teléfono y, si eliges videollamada, correo electrónico.",
+            "Cita: día y hora elegidos, modalidad (llamada o videollamada), nombre, teléfono y, si eliges videollamada, correo electrónico. Con la agenda conectada, la cita se crea en el calendario de Google de la asesora y, si eliges videollamada, Google envía la invitación con el enlace de Google Meet a tu correo. Si la reserva se hace con la página de citas de Google, los datos que escribes (nombre, correo y lo que Google pida) los recibe Google y la asesora, bajo las políticas de Google.",
+            "Comentarios de clientes: el nombre y el comentario que escribes. Se guardan en una hoja de cálculo de Google y solo se publican en el sitio después de que la asesora los revisa y aprueba.",
             "Asistente virtual: los mensajes que escribes en el chat. Se procesan con un proveedor de inteligencia artificial que, según su plan, puede revisarlos o usarlos para mejorar sus servicios; por eso no debes escribir datos sensibles.",
             "Datos técnicos básicos que registra el servidor (por ejemplo, dirección IP y tipo de navegador) para que el sitio funcione y para prevenir abusos.",
           ],
           en: [
             "Contact form: first name, last name, email, phone (optional), service of interest, and your message.",
-            "Appointment request: chosen day and time, format (phone call or video call), name, phone and, if you choose a video call, email.",
+            "Appointment: chosen day and time, format (phone call or video call), name, phone and, if you choose a video call, email. With scheduling connected, the appointment is created in the advisor's Google calendar and, if you choose a video call, Google sends the invitation with the Google Meet link to your email. If the booking is made with Google's appointment page, the data you enter (name, email, and whatever Google asks for) is received by Google and the advisor, under Google's policies.",
+            "Client comments: the name and comment you write. They are stored in a Google spreadsheet and are published on the site only after the advisor reviews and approves them.",
             "Virtual assistant: the messages you type in the chat. They are processed by an artificial intelligence provider that, depending on its plan, may review them or use them to improve its services; this is why you should not type sensitive data.",
             "Basic technical data the server records (for example, IP address and browser type) so the site works and to prevent abuse.",
           ],
@@ -61,10 +63,10 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
         title: { es: "Con quién la compartimos", en: "Who we share it with" },
         paragraphs: {
           es: [
-            "No vendemos tu información. La compartimos únicamente con los proveedores que hacen funcionar el sitio, solo para ese fin: el servicio de alojamiento, el servicio de correo electrónico que entrega tu mensaje a la asesora y, cuando estén activos, Google (calendario y Google Meet) y el proveedor de inteligencia artificial del asistente virtual.",
+            "No vendemos tu información. La compartimos únicamente con los proveedores que hacen funcionar el sitio, solo para ese fin: el servicio de alojamiento, el servicio de correo electrónico que entrega tu mensaje a la asesora y, Google (hojas de cálculo para los comentarios y, cuando estén activos, calendario y Google Meet) y el proveedor de inteligencia artificial del asistente virtual. El mapa de la oficina es de Google Maps: al cargarse, Google puede recibir datos técnicos de tu navegador (como tu dirección IP) y usar cookies según sus propias políticas.",
           ],
           en: [
-            "We do not sell your information. We share it only with the providers that make the website work, and only for that purpose: the hosting service, the email service that delivers your message to the advisor and, when active, Google (calendar and Google Meet) and the artificial intelligence provider behind the virtual assistant.",
+            "We do not sell your information. We share it only with the providers that make the website work, and only for that purpose: the hosting service, the email service that delivers your message to the advisor and, Google (spreadsheets for comments and, when active, calendar and Google Meet) and the artificial intelligence provider behind the virtual assistant. The office map is from Google Maps: when it loads, Google may receive technical data from your browser (such as your IP address) and use cookies under its own policies.",
           ],
         },
       },
@@ -129,8 +131,8 @@ export const legalDocs: Record<LegalId, LegalDoc> = {
       {
         title: { es: "Citas y comunicaciones", en: "Appointments and communications" },
         paragraphs: {
-          es: ["Los horarios mostrados están sujetos a confirmación. Las consultas pueden realizarse por llamada telefónica o videollamada, según lo que elijas. No envíes datos sensibles por el sitio."],
-          en: ["The times shown are subject to confirmation. Consultations may be held by phone call or video call, as you choose. Do not send sensitive data through the website."],
+          es: ["Los horarios mostrados provienen del calendario de la asesora y pueden cambiar si ella debe reprogramar; en ese caso se te contactará. Las consultas pueden realizarse por llamada telefónica o videollamada, según lo que elijas. No envíes datos sensibles por el sitio."],
+          en: ["The times shown come from the advisor's calendar and may change if she needs to reschedule; in that case you will be contacted. Consultations may be held by phone call or video call, as you choose. Do not send sensitive data through the website."],
         },
       },
       {

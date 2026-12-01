@@ -21,6 +21,18 @@ export const serviceSlugs: Record<ServiceId, { es: string; en: string }> = {
 
 export const servicesSegment = { es: "servicios", en: "services" } as const;
 
+/** Tema de una cita: uno de los seis servicios u «other» (otra consulta / aún no lo sé). */
+export const bookingTopicIds = [...serviceIds, "other"] as const;
+export type BookingTopic = (typeof bookingTopicIds)[number];
+
+/** Servicio de la página donde está la persona (`/es/servicios/itin`, `/en/services/individual-taxes`), o null. */
+export function serviceIdFromPath(pathname: string): ServiceId | null {
+  const m = /^\/(es|en)\/(servicios|services)\/([^/]+)\/?$/.exec(pathname);
+  if (!m) return null;
+  const slug = decodeURIComponent(m[3]);
+  return serviceIds.find((id) => serviceSlugs[id].es === slug || serviceSlugs[id].en === slug) ?? null;
+}
+
 /** Páginas legales: ruta canónica interna en español (`/es/privacidad`); en inglés se publica como `/en/privacy` (rewrite). */
 export const legalIds = ["privacy", "terms"] as const;
 export type LegalId = (typeof legalIds)[number];

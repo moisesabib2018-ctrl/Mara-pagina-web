@@ -3,6 +3,7 @@ import { siteConfig, type Locale } from "@/config/site";
 import { getDictionary } from "@/content/ui";
 import { homePath } from "@/lib/routes";
 import { Logo } from "@/components/layout/Logo";
+import { AdvisorCredentials } from "./AdvisorCredentials";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { ArrowRight, Check } from "@/components/ui/Icons";
@@ -10,28 +11,32 @@ import { Eyebrow } from "@/components/ui/SectionHeading";
 
 /**
  * Presentación de la asesora (única en la página). Foto a la izquierda en escritorio y primero en celular,
- * sin degradado encima. Solo información ya aprobada; la biografía y credenciales siguen pendientes (siteConfig.advisor.bio).
+ * sin degradado encima. Debajo de la foto van las certificaciones y la licencia (AdvisorCredentials). Solo información aportada por la asesora.
  */
 export function AdvisorIntro({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
   const { name, photo, bio } = siteConfig.advisor;
   return (
-    <section id="asesora" aria-labelledby="asesora-title" className="view border-b border-line bg-ivory-200 py-16 sm:py-24">
+    <section id="asesora" aria-labelledby="asesora-title" className="view border-b border-line bg-ivory-200 py-16 sm:py-24 lg:py-10">
       <Container className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 xl:gap-20">
         {photo ? (
-          // Marco blanco suave; el recorte conserva el aspecto de la foto (sin deformar) y deja ver el rostro completo.
-          <div className="mx-auto w-full max-w-md rounded-[1.75rem] bg-white p-2.5 shadow-[0_28px_60px_-34px_rgba(4,27,60,0.45)] lg:max-w-[calc(min(46rem,100svh-13rem)*0.8)]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-ivory-200">
-              <Image
-                src={photo.src}
-                width={photo.width}
-                height={photo.height}
-                sizes="(min-width: 1024px) 560px, (min-width: 448px) 448px, calc(100vw - 3.5rem)"
-                alt={`${name ?? siteConfig.name}${dict.advisor.photoAlt}`}
-                quality={90}
-                className="size-full object-cover object-[27%_12%]"
-              />
+          // Foto + certificaciones debajo. En escritorio la foto es cuadrada para que todo quepa en una pantalla; en celular, 4:5.
+          <div className="mx-auto w-full max-w-md lg:max-w-[min(36rem,calc(100svh-25rem))]">
+            {/* Marco blanco suave; el recorte conserva el aspecto de la foto (sin deformar) y deja ver el rostro completo. */}
+            <div className="rounded-[1.75rem] bg-white p-2.5 shadow-[0_28px_60px_-34px_rgba(4,27,60,0.45)]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-ivory-200 lg:aspect-square">
+                <Image
+                  src={photo.src}
+                  width={photo.width}
+                  height={photo.height}
+                  sizes="(min-width: 1024px) 560px, (min-width: 448px) 448px, calc(100vw - 3.5rem)"
+                  alt={`${name ?? siteConfig.name}${dict.advisor.photoAlt}`}
+                  quality={90}
+                  className="size-full object-cover object-[27%_12%] lg:object-[37%_12%]"
+                />
+              </div>
             </div>
+            <AdvisorCredentials locale={locale} />
           </div>
         ) : (
           <div className="mx-auto w-full max-w-sm rounded-2xl border border-line bg-white p-8">

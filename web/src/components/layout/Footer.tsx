@@ -21,6 +21,7 @@ export function Footer({ locale }: { locale: Locale }) {
           </div>
           <p translate="no" className="mt-4 font-serif text-lg">{siteConfig.name}</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-white/70">{dict.footer.tagline}</p>
+          {siteConfig.contact.address ? <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/70">{siteConfig.contact.address}</p> : null}
         </div>
 
         <nav aria-label={dict.footer.services}>

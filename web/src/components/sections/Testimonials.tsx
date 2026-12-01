@@ -1,5 +1,5 @@
 import { siteConfig, type Locale } from "@/config/site";
-import { sampleTestimonials, testimonials, type Testimonial } from "@/content/testimonials";
+import { sampleTestimonials, testimonials } from "@/content/testimonials";
 import { getDictionary } from "@/content/ui";
 import { resolveTestimonials } from "@/lib/testimonials";
 import { TestimonialForm } from "@/components/forms/TestimonialForm";
@@ -22,10 +22,9 @@ export function Testimonials({ locale }: { locale: Locale }) {
   const t = dict.testimonials;
   const { items, sample } = resolveTestimonials(testimonials, sampleTestimonials, siteConfig.testimonialsPreview);
 
-  // Dos filas: la segunda arranca desplazada para que no repitan el mismo orden.
-  const half = Math.ceil(items.length / 2);
-  const second = [...items.slice(half), ...items.slice(0, half)];
-  const renderRow = (list: Testimonial[]) => list.map((item) => <TestimonialCard key={item.id} item={item} locale={locale} sample={sample} tag={t.sampleTag} />);
+  const cards = items.map((item) => (
+    <TestimonialCard key={item.id} item={item} locale={locale} sample={sample} tag={t.sampleTag} labels={{ more: t.readMore, less: t.readLess }} />
+  ));
 
   return (
     <section id="testimonios" aria-labelledby="testimonios-title" className="view bg-ivory-200 py-16 sm:py-24">
@@ -37,10 +36,10 @@ export function Testimonials({ locale }: { locale: Locale }) {
       </Container>
       {items.length > 0 ? (
         <div className="mt-10">
-          <TestimonialsMarquee rows={[renderRow(items), renderRow(second)]} labels={{ pause: t.pause, play: t.play }} />
+          <TestimonialsMarquee cards={cards} labels={{ pause: t.pause, play: t.play }} />
         </div>
       ) : (
-        <ApprovedTestimonials locale={locale} labels={{ pause: t.pause, play: t.play, empty: t.empty }} />
+        <ApprovedTestimonials locale={locale} labels={{ pause: t.pause, play: t.play, empty: t.empty, readMore: t.readMore, readLess: t.readLess }} />
       )}
       <Container className="mt-14">
         <div className="mx-auto max-w-2xl">

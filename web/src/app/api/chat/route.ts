@@ -54,13 +54,15 @@ export async function POST(request: Request) {
   try {
     const backend: ChatBackend =
       provider === "gemini"
-        ? geminiBackend({ apiKey: (env.GEMINI_API_KEY || env.GOOGLE_API_KEY)!.trim(), model: env.GEMINI_MODEL!, baseUrl: env.GEMINI_BASE_URL?.trim() || undefined })
+        ? geminiBackend({ apiKey: (env.GEMINI_API_KEY || env.GOOGLE_API_KEY)!.trim(), model: env.GEMINI_MODEL!, fallbackModel: env.GEMINI_FALLBACK_MODEL, baseUrl: env.GEMINI_BASE_URL?.trim() || undefined })
         : anthropicBackend(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 30_000 }), env.ANTHROPIC_MODEL?.trim() || DEFAULT_MODEL);
     const reply = await generateReply({ locale, messages }, backend);
     return Response.json({ reply });
   } catch (error) {
     // No se filtran detalles al navegador.
-    console.error("chat error", provider, error instanceof Anthropic.APIError ? `API ${error.status}` : error instanceof Error ? error.message.slice(0, 300) : "unexpected");
-    return Response.json({ error: "upstream" }, { status: 502 });
+    const reason = error instanceof Anthropic.APIError ? `API ${error.status}` : error instanceof Error ? error.message.slice(0, 300) : "unexpected";
+    console.error("chat error", provider, reason);
+    // Solo en desarrollo (tu computadora) se devuelve el motivo, para que `npm run doctor` lo muestre. En producción nunca.
+    return Response.json({ error: "upstream", ...(process.env.NODE_ENV === "development" ? { detail: reason } : {}) }, { status: 502 });
   }
 }

@@ -15,7 +15,7 @@ export function ApprovedTestimonials({
   labels,
 }: {
   locale: Locale;
-  labels: { pause: string; play: string; empty: string };
+  labels: { pause: string; play: string; empty: string; readMore: string; readLess: string };
 }) {
   const [state, setState] = useState<{ loaded: boolean; items: Testimonial[] }>({ loaded: false, items: [] });
 
@@ -31,15 +31,13 @@ export function ApprovedTestimonials({
     return <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">{labels.empty}</p>;
   }
 
-  // Dos filas: la segunda arranca desplazada para que no repitan el mismo orden.
-  const half = Math.ceil(state.items.length / 2);
-  const second = [...state.items.slice(half), ...state.items.slice(0, half)];
-  const renderRow = (list: Testimonial[]) =>
-    list.map((item) => <TestimonialCard key={item.id} item={item} locale={locale} sample={false} tag="" />);
+  const cards = state.items.map((item) => (
+    <TestimonialCard key={item.id} item={item} locale={locale} sample={false} tag="" labels={{ more: labels.readMore, less: labels.readLess }} />
+  ));
 
   return (
     <div className="mt-10">
-      <TestimonialsMarquee rows={[renderRow(state.items), renderRow(second)]} labels={{ pause: labels.pause, play: labels.play }} />
+      <TestimonialsMarquee cards={cards} labels={{ pause: labels.pause, play: labels.play }} />
     </div>
   );
 }

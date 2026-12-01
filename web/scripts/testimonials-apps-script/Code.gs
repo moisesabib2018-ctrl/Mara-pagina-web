@@ -15,7 +15,7 @@
 
 var SHEET_ID = "1CaIsL8bGRc5_fHotoWhhKcAh-YhqwDPDgvg3EUZHyYg";
 var SHEET_NAME = "Comentarios";
-var MAX_COMMENT = 500;
+var MAX_COMMENT = 1000;
 var TIME_ZONE = "America/Chicago";
 
 function getSheet_() {

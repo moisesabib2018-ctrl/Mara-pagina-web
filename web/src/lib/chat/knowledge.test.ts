@@ -3,7 +3,7 @@ import { buildContactOptions, buildKnowledge, buildSystemPrompt, cleanCustomKnow
 
 describe("conocimiento del asistente", () => {
   it("incluye el WhatsApp real de la asesora", () => {
-    expect(buildKnowledge("es")).toContain("+1 (346) 282-2240");
+    expect(buildKnowledge("es")).toContain("+1 (832) 799-8805");
     expect(buildContactOptions().join(" ")).toContain("WhatsApp");
   });
   it("no ofrece como activos el calendario en vista previa ni el formulario sin correo", () => {
@@ -14,7 +14,8 @@ describe("conocimiento del asistente", () => {
   it("incluye los 6 servicios, la ubicación y que no hay precios publicados", () => {
     const k = buildKnowledge("es");
     for (const s of ["Taxes individuales", "Taxes corporativos", "Creación de empresas", "ITIN", "Seguros de vida", "Seguros de salud"]) expect(k).toContain(s);
-    expect(k).toContain("Houston, Texas");
+    expect(k).toContain("Tomball, TX 77377");
+    expect(k).toContain("online");
     expect(k).toContain("Prices are not published");
   });
   it("el prompt fija las reglas de seguridad y el formato", () => {
@@ -51,7 +52,13 @@ Aceptamos efectivo y tarjeta.
     expect(k).toContain("W-2");
     expect(k).toContain("Steps: 1)");
   });
-  it("sin contenido editable aprobado no se agrega la sección adicional", () => {
-    expect(buildKnowledge("es")).not.toContain("ADDITIONAL APPROVED KNOWLEDGE");
+  it("incluye los datos aprobados de la asesora y omite las secciones pendientes", () => {
+    const k = buildKnowledge("es");
+    expect(k).toContain("ADDITIONAL APPROVED KNOWLEDGE");
+    expect(k).toContain("10:00 a. m. a 6:00 p. m.");
+    expect(k).toContain("Zelle");
+    expect(k).toContain("UnitedHealthcare");
+    expect(k).not.toContain("[PENDIENTE");
+    expect(k).not.toContain("Temas que el asistente NO debe tratar"); // sección vacía: se descarta sola
   });
 });

@@ -23,8 +23,22 @@ export function organizationJsonLd() {
     name: siteConfig.name,
     url: siteConfig.url,
     logo: `${siteConfig.url}${siteConfig.logo.src}`,
-    // Solo ciudad y estado confirmados; la dirección exacta sigue pendiente.
-    address: { "@type": "PostalAddress", addressLocality: siteConfig.location.city, addressRegion: siteConfig.location.regionCode, addressCountry: "US" },
+    email: siteConfig.contact.email ?? undefined,
+    // Dirección y horario aportados por la asesora (siteConfig.office / siteConfig.hours).
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: siteConfig.office.street,
+      addressLocality: siteConfig.office.city,
+      addressRegion: siteConfig.office.region,
+      postalCode: siteConfig.office.postalCode,
+      addressCountry: "US",
+    },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: siteConfig.hours.open,
+      closes: siteConfig.hours.close,
+    },
     areaServed: { "@type": "City", name: siteConfig.location.city },
   };
 }

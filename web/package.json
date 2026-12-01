@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "doctor": "node scripts/doctor.mjs",
+    "local": "bash scripts/local.sh",
+    "google:auth": "node scripts/google-auth.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

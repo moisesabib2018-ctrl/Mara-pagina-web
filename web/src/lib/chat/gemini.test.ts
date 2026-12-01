@@ -45,4 +45,23 @@ describe("proveedor Google (Gemini)", () => {
     const { fetchImpl } = make(() => new Response("{}", { status: 429 }));
     await expect(geminiBackend({ apiKey: "k", model: "m", fetchImpl })({ system: "s", messages: [{ role: "user", content: "x" }] })).rejects.toThrow("gemini 429");
   });
+
+  it("reintenta una vez si Google responde que el modelo está ocupado (503)", async () => {
+    let n = 0;
+    const { fetchImpl, calls } = make(() => (++n === 1 ? new Response(JSON.stringify({ error: { message: "The model is overloaded" } }), { status: 503 }) : okJson({ candidates: [{ content: { parts: [{ text: "Listo." }] } }] })));
+    const r = await geminiBackend({ apiKey: "k", model: "m", fetchImpl, retryDelayMs: 0 })({ system: "s", messages: [{ role: "user", content: "x" }] });
+    expect(r).toEqual({ text: "Listo." });
+    expect(calls).toHaveLength(2);
+  });
+  it("si el principal sigue fallando, prueba el modelo de respaldo", async () => {
+    const { fetchImpl, calls } = make((url) => (url.includes("/principal:") ? new Response("{}", { status: 429 }) : okJson({ candidates: [{ content: { parts: [{ text: "Con respaldo." }] } }] })));
+    const r = await geminiBackend({ apiKey: "k", model: "principal", fallbackModel: "respaldo", fetchImpl, retryDelayMs: 0 })({ system: "s", messages: [{ role: "user", content: "x" }] });
+    expect(r).toEqual({ text: "Con respaldo." });
+    expect(calls.map((c) => String(c[0]).includes("/respaldo:"))).toEqual([false, false, true]); // principal ×2 y luego respaldo
+  });
+  it("no reintenta errores que no son pasajeros (modelo inexistente, clave inválida)", async () => {
+    const { fetchImpl, calls } = make(() => new Response(JSON.stringify({ error: { message: "not found" } }), { status: 404 }));
+    await expect(geminiBackend({ apiKey: "k", model: "m", fallbackModel: "otro", fetchImpl, retryDelayMs: 0 })({ system: "s", messages: [{ role: "user", content: "x" }] })).rejects.toThrow("gemini 404");
+    expect(calls).toHaveLength(1);
+  });
 });

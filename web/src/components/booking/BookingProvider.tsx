@@ -4,15 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/config/site";
 import type { Dictionary } from "@/content/ui";
 import { Close } from "@/components/ui/Icons";
-import { BookingFlow } from "./BookingFlow";
+import { serviceIdFromPath } from "@/config/service-slugs";
+import { BookingFlow, type BookingTopicOption } from "./BookingFlow";
 
 /**
  * Abre el calendario en una ventana modal desde CUALQUIER enlace o botón que apunte a "#agenda"
  * (encabezado, barra móvil, páginas de servicio, pie, chat…). Sin JavaScript esos enlaces siguen llevando a la sección.
  */
-export function BookingProvider({ locale, labels }: { locale: Locale; labels: Dictionary["scheduler"] }) {
+export function BookingProvider({ locale, labels, topics }: { locale: Locale; labels: Dictionary["scheduler"]; topics: BookingTopicOption[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  // Tema sugerido: el servicio de la página desde donde se abrió el calendario (vacío en las demás).
+  const [topic, setTopic] = useState<string | null>(null);
 
   // Intercepta los clics (fase de captura, antes que el enrutador) sin romper otros manejadores.
   useEffect(() => {
@@ -23,6 +26,7 @@ export function BookingProvider({ locale, labels }: { locale: Locale; labels: Di
       // "#agenda", "/es#agenda" o "/en#agenda"
       if (!/^(\/(es|en))?#agenda$/.test(a.getAttribute("href") ?? "")) return;
       e.preventDefault();
+      setTopic(serviceIdFromPath(window.location.pathname));
       setOpen(true);
     };
     document.addEventListener("click", onClick, true);
@@ -65,7 +69,7 @@ export function BookingProvider({ locale, labels }: { locale: Locale; labels: Di
             </button>
           </div>
           <div className="overflow-y-auto px-5 py-6 sm:px-8 sm:py-8">
-            <BookingFlow locale={locale} labels={labels} onClose={() => setOpen(false)} />
+            <BookingFlow locale={locale} labels={labels} topics={topics} initialTopic={topic} onClose={() => setOpen(false)} />
           </div>
         </div>
       ) : null}

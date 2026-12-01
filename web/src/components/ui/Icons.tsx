@@ -75,6 +75,14 @@ export const Check = (p: IconProps) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Base>
 );
+/** Insignia de certificación: sello con visto y cinta. */
+export const Seal = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="12" cy="9.5" r="6.5" />
+    <path d="M9.1 9.7l2 2 3.8-4" />
+    <path d="M8.5 14.6L7.4 21.2 12 18.9l4.6 2.3-1.1-6.6" />
+  </Base>
+);
 export const Plus = (p: IconProps) => (
   <Base {...p}>
     <path d="M12 5v14M5 12h14" />

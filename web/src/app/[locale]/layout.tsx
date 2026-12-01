@@ -12,6 +12,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MobileCTABar } from "@/components/layout/MobileCTABar";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
+import { services } from "@/content/services";
 import "../globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
@@ -82,7 +83,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           {children}
         </main>
         <Footer locale={locale} />
-        <BookingProvider locale={locale} labels={dict.scheduler} />
+        <BookingProvider locale={locale} labels={dict.scheduler} topics={services.map((s) => ({ id: s.id, name: s.name[locale] }))} />
         <aside aria-label={dict.a11y.quickActions}>
           <MobileCTABar locale={locale} />
           <WhatsAppFloat locale={locale} />
